@@ -19,15 +19,24 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests`, and `ruff format --check tests`. Ruff covers
-the test code because the archived replication script has existing lint
-and formatting findings.
+`pytest -q`, `ruff check tests replication_input.py`, and
+`ruff format --check tests replication_input.py`. Ruff covers the tests and
+the Stata loader. The archived replication script has existing lint and
+formatting findings.
 
 The pytest checks execute the replication script's imports without running
 its data loading or analysis. They also write an XLSX workbook with the
 script's pandas export call and read it back to check column names and
 formatted values. The checks use synthetic data and do not require the
 replication dataset.
+
+The Stata input checks generate a deterministic panel in a temporary
+directory and verify its pandas round-trip. The panel includes 24 economies
+and six years, including both years just outside the analysis window.
+Different rows have missing WBL values in each specification. The tests
+verify schema errors, fit both regression specifications, and fit both
+random forests on the shared complete-case sample. See the
+[Stata input contract](stata-input.md) for the required columns and key rules.
 
 To verify the installed packages and the repository's Beads integration
 before committing, run the following commands.
