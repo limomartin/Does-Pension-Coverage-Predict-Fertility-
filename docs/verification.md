@@ -19,9 +19,9 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py`, and
-`ruff format --check tests adapters replication_input.py download_inputs.py`.
-Ruff covers the tests, the adapters, the Stata loader and input acquisition. The replication
+`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`, and
+`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`.
+Ruff covers the tests, adapters, Stata loader, acquisition, panel build and comparison. The replication
 script has existing lint and formatting findings.
 
 The pytest checks execute the replication script's imports without running
@@ -165,3 +165,17 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate OUT
 The equality of sample flags is specific to these pins. Compare the
 printed counts with the [diagnostic](alignment.md#estimation-samples)
 and check for the workbook and both figures in the chosen directory.
+
+## Panel comparison
+
+Run the offline comparison tests using the locked environment.
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_compare_data.py
+```
+
+The tests run `make compare-data` with synthetic Stata panels and paths
+containing spaces. They check matching despite different row orders,
+economy-years present in only one panel, missing values on either side,
+signed numeric differences, numeric panel keys, mixed ID schemes, and absent
+or unreadable references.

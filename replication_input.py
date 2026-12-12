@@ -31,10 +31,10 @@ FEATURES_SUBINDICATORS = [
     "i_blaw_work_wdi",
     *_COMMON_CONTROLS,
 ]
-_MODEL_COLUMNS = tuple(
+MODEL_COLUMNS = tuple(
     dict.fromkeys(["tfr_c", *FEATURES_OVERALL, *FEATURES_SUBINDICATORS])
 )
-_PANEL_KEY = ["id", "year"]
+PANEL_KEY = ["id", "year"]
 
 
 def _is_real_numeric(values: pd.Series) -> bool:
@@ -43,9 +43,7 @@ def _is_real_numeric(values: pd.Series) -> bool:
 
 def validate_replication_data(panel: pd.DataFrame) -> None:
     """Check the Stata panel schema before the script selects model samples."""
-    missing = [
-        column for column in [*_PANEL_KEY, *_MODEL_COLUMNS] if column not in panel
-    ]
+    missing = [column for column in [*PANEL_KEY, *MODEL_COLUMNS] if column not in panel]
     if missing:
         raise ValueError(f"Missing required Stata columns: {', '.join(missing)}")
 
@@ -67,10 +65,10 @@ def validate_replication_data(panel: pd.DataFrame) -> None:
     if not np.isfinite(years).all() or not years.eq(np.floor(years)).all():
         raise ValueError("Stata column 'year' must contain finite whole numbers")
 
-    if panel.duplicated(_PANEL_KEY).any():
+    if panel.duplicated(PANEL_KEY).any():
         raise ValueError("Duplicate Stata panel keys in columns 'id' and 'year'")
 
-    for column in _MODEL_COLUMNS:
+    for column in MODEL_COLUMNS:
         values = panel[column]
         if not _is_real_numeric(values) or np.isinf(values).any():
             raise ValueError(

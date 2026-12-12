@@ -89,3 +89,34 @@ If a directory already contains `input-provenance.json`, standard replication
 stops before writing outputs. Choose a separate directory with `OUTPUT_DIR`
 for Make or `--output-dir` for the Python script.
 An authorized remote URL for the authors’ panel has yet to be verified.
+
+## Compare the panels
+
+With a local copy of the authors’ panel, run
+
+```sh
+make compare-data AUTHORS_INPUT="path/to/authors panel.dta"
+```
+
+The command compares the Stata files at `INPUT` (default
+`data/processed/replicationdata.dta`) and `AUTHORS_INPUT`. It writes
+`results/comparison/comparison.json`. Set `COMPARE_OUTPUT_DIR` to choose
+another directory.
+
+The report lists economy-years unique to each panel and summarizes
+field coverage and numeric differences across shared economy-years. The
+detailed records list each field with one-sided missingness or unequal
+numeric values, giving both inputs and the signed reconstruction-minus-authors
+difference. Numeric comparisons use the exact values read from Stata, so
+storage precision can affect these counts. JSON uses `null` for missing
+cells and for differences that are unavailable or outside the floating-point
+range.
+
+The comparison uses exact `(id, year)` keys. The reconstructed panel uses
+aligned text economy codes. Confirm that the authors’ codes represent the
+same economies before interpreting any match counts. If the authors use a
+different scheme, prepare a local copy using a verified crosswalk before
+comparing. The command rejects mixed text and numeric identifier types
+when both inputs have rows. An unspecified or missing authors’ file
+returns an unavailable-reference error and leaves any existing report in
+place. The comparison has been verified with synthetic data.
