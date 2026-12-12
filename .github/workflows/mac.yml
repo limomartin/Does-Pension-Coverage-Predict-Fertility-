@@ -1,0 +1,23 @@
+name: macOS setup and checks
+
+on:
+  push:
+    branches:
+      - 'verification/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv if needed
+        run: command -v uv || brew install uv
+      - name: Verify setup and checks
+        run: |
+          /usr/bin/make --version
+          /usr/bin/make setup
+          /usr/bin/make setup
+          UV_OFFLINE=1 /usr/bin/make check
