@@ -82,3 +82,29 @@ reference. Values retain the models’ floating-point precision and use JSON
   Other standard inputs have kind `unclassified` and an empty
   `substitutes` object.
 - `versions` records the actual `python` and `scikit_learn` versions.
+
+## Verification report
+
+`make verify OUTPUT_DIR=results` compares the saved `statistics.json`
+with the published reference without refitting. It writes
+`verification.json` in the same directory and prints the sample counts and
+each forest order discrepancy. The command succeeds only if all required
+checks pass. A disagreement has status `mismatch`. Missing or invalid
+evidence has status `unverifiable`. Both make a required check fail, and
+the overall status reports `mismatch` when both occur.
+
+The report includes the input provenance, the runtime and paper versions,
+required check totals by metric, and the actual and expected values for
+each check. JSON number tokens with decimals are read as decimals and
+written as strings in the report to preserve precision. For Table 1, the
+reported `t_bar` must agree with the saved sample counts at the precision
+of the export. The verifier then compares the ratio calculated from those
+counts with the printed interval.
+
+Each forest order check names the two features, their scores, and the
+indices of their published groups in expected descending order. Group
+indices start at one. A pair contributes once to the model and measure
+total, and once to each of its two groups’ totals. Pairs within the same
+published group are unresolved. Forest sample sizes, RMSE, out-of-bag RMSE,
+and importance magnitudes provide context. The unsupported precision in
+these statistics does not contribute to the required check totals.

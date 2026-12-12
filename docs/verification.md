@@ -206,3 +206,20 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate
 With the reconstruction in `data/processed`, check that
 `results/statistics.json` identifies the same SHA-256 and substitute pins
 as `data/processed/summary.json`.
+
+## Published comparison
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_verify_statistics.py
+make verify OUTPUT_DIR=results
+```
+
+The tests cover closed decimal boundaries, significance thresholds,
+required fields, exact sample counts, inconsistent sample ratios, forest
+ties and inversions, and missing or malformed statistics files. They also
+exercise the successful command with synthetic published-compatible data.
+The reconstructed panel with the current ILO and WDI substitutes yields
+721 observations in 182 economies in each regression, compared with 738
+observations in 183 economies in the paper. Its verification is expected to
+exit nonzero. Read the report for the individual coefficient, fit, and
+ranking discrepancies.
