@@ -179,3 +179,12 @@ containing spaces. They check matching despite different row orders,
 economy-years present in only one panel, missing values on either side,
 signed numeric differences, numeric panel keys, mixed ID schemes, and absent
 or unreadable references.
+
+## Published evidence
+
+Read the [source locations and comparison rules](published.md). Run
+`uv run --offline --no-sync pytest -q tests/test_published.py tests/test_table_a3.py`
+to check regression coverage, sample totals, reported ranks and appendix
+structure offline. These tests run under `make check` without the PDF.
+For a source audit, run `sha256sum paper.pdf` on a separately obtained copy
+and compare to `source.sha256` before inspecting the cited pages.

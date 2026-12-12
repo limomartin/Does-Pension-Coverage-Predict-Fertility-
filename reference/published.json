@@ -1,0 +1,934 @@
+{
+  "source": {
+    "citation": "Anika Ewald and Patrick A. Puhani, IZA DP 19082, November 2026",
+    "url": "https://docs.iza.org/dp19082.pdf",
+    "sha256": "b288ef21693aa7c784862ba4ce3ca3335960f2a2c44f3263f425698c5cca68a8",
+    "python": "3.12",
+    "scikit_learn": "1.7.2"
+  },
+  "table_1": {
+    "ols1": {
+      "economies": 183,
+      "observations": 738,
+      "t_bar": "4.0",
+      "r_squared": "0.825",
+      "terms": {
+        "t_covpen_ilo": {
+          "coefficient": "-0.004",
+          "standard_error": "0.001",
+          "stars": "***"
+        },
+        "i_blaw_wdi": {
+          "coefficient": "-0.005",
+          "standard_error": "0.003",
+          "stars": ""
+        },
+        "sexratio_c": {
+          "coefficient": "-8.107",
+          "standard_error": "1.940",
+          "stars": "***"
+        },
+        "t_lifexp_c": {
+          "coefficient": "0.030",
+          "standard_error": "0.013",
+          "stars": "**"
+        },
+        "t_mort5_un": {
+          "coefficient": "0.024",
+          "standard_error": "0.002",
+          "stars": "***"
+        },
+        "t_meanys_c": {
+          "coefficient": "-0.014",
+          "standard_error": "0.027",
+          "stars": ""
+        },
+        "log_pop_wdi": {
+          "coefficient": "-0.025",
+          "standard_error": "0.027",
+          "stars": ""
+        },
+        "log_popdens_c": {
+          "coefficient": "-0.107",
+          "standard_error": "0.026",
+          "stars": "***"
+        },
+        "pop_urb_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.003",
+          "stars": ""
+        },
+        "log_gdppc_2015_wdi": {
+          "coefficient": "-0.203",
+          "standard_error": "0.074",
+          "stars": "***"
+        },
+        "pols_wdi": {
+          "coefficient": "-0.117",
+          "standard_error": "0.085",
+          "stars": ""
+        },
+        "netmig_wdi": {
+          "coefficient": "0.159",
+          "standard_error": "0.109",
+          "stars": ""
+        },
+        "const": {
+          "coefficient": "11.754",
+          "standard_error": "2.040",
+          "stars": "***"
+        }
+      },
+      "rmse": "0.54"
+    },
+    "ols2": {
+      "economies": 183,
+      "observations": 738,
+      "t_bar": "4.0",
+      "r_squared": "0.846",
+      "terms": {
+        "t_covpen_ilo": {
+          "coefficient": "-0.003",
+          "standard_error": "0.002",
+          "stars": "**"
+        },
+        "i_blaw_assets_wdi": {
+          "coefficient": "-0.007",
+          "standard_error": "0.002",
+          "stars": "***"
+        },
+        "i_blaw_entre_wdi": {
+          "coefficient": "0.004",
+          "standard_error": "0.002",
+          "stars": "*"
+        },
+        "i_blaw_marri_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.003",
+          "stars": ""
+        },
+        "i_blaw_mobil_wdi": {
+          "coefficient": "-0.005",
+          "standard_error": "0.003",
+          "stars": "**"
+        },
+        "i_blaw_parent_wdi": {
+          "coefficient": "0.001",
+          "standard_error": "0.001",
+          "stars": ""
+        },
+        "i_blaw_pay_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.002",
+          "stars": ""
+        },
+        "i_blaw_work_wdi": {
+          "coefficient": "0.004",
+          "standard_error": "0.002",
+          "stars": "**"
+        },
+        "sexratio_c": {
+          "coefficient": "-6.947",
+          "standard_error": "1.922",
+          "stars": "***"
+        },
+        "t_lifexp_c": {
+          "coefficient": "0.011",
+          "standard_error": "0.012",
+          "stars": ""
+        },
+        "t_mort5_un": {
+          "coefficient": "0.023",
+          "standard_error": "0.002",
+          "stars": "***"
+        },
+        "t_meanys_c": {
+          "coefficient": "-0.007",
+          "standard_error": "0.028",
+          "stars": ""
+        },
+        "log_pop_wdi": {
+          "coefficient": "-0.026",
+          "standard_error": "0.027",
+          "stars": ""
+        },
+        "log_popdens_c": {
+          "coefficient": "-0.093",
+          "standard_error": "0.024",
+          "stars": "***"
+        },
+        "pop_urb_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.003",
+          "stars": ""
+        },
+        "log_gdppc_2015_wdi": {
+          "coefficient": "-0.185",
+          "standard_error": "0.070",
+          "stars": "***"
+        },
+        "pols_wdi": {
+          "coefficient": "-0.045",
+          "standard_error": "0.075",
+          "stars": ""
+        },
+        "netmig_wdi": {
+          "coefficient": "0.156",
+          "standard_error": "0.106",
+          "stars": ""
+        },
+        "const": {
+          "coefficient": "11.842",
+          "standard_error": "2.081",
+          "stars": "***"
+        }
+      },
+      "rmse": "0.51"
+    },
+    "fe1": {
+      "economies": 183,
+      "observations": 738,
+      "t_bar": "4.0",
+      "r_squared": "0.648",
+      "terms": {
+        "t_covpen_ilo": {
+          "coefficient": "-0.003",
+          "standard_error": "0.001",
+          "stars": "**"
+        },
+        "i_blaw_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.004",
+          "stars": ""
+        },
+        "sexratio_c": {
+          "coefficient": "2.355",
+          "standard_error": "2.198",
+          "stars": ""
+        },
+        "t_lifexp_c": {
+          "coefficient": "0.018",
+          "standard_error": "0.012",
+          "stars": ""
+        },
+        "t_mort5_un": {
+          "coefficient": "0.008",
+          "standard_error": "0.002",
+          "stars": "***"
+        },
+        "t_meanys_c": {
+          "coefficient": "-0.009",
+          "standard_error": "0.031",
+          "stars": ""
+        },
+        "log_pop_wdi": {
+          "coefficient": "0.345",
+          "standard_error": "1.181",
+          "stars": ""
+        },
+        "log_popdens_c": {
+          "coefficient": "-1.692",
+          "standard_error": "1.155",
+          "stars": ""
+        },
+        "pop_urb_wdi": {
+          "coefficient": "-0.015",
+          "standard_error": "0.008",
+          "stars": "*"
+        },
+        "log_gdppc_2015_wdi": {
+          "coefficient": "0.175",
+          "standard_error": "0.125",
+          "stars": ""
+        },
+        "pols_wdi": {
+          "coefficient": "-0.130",
+          "standard_error": "0.044",
+          "stars": "***"
+        },
+        "netmig_wdi": {
+          "coefficient": "-0.097",
+          "standard_error": "0.081",
+          "stars": ""
+        }
+      }
+    },
+    "fe2": {
+      "economies": 183,
+      "observations": 738,
+      "t_bar": "4.0",
+      "r_squared": "0.665",
+      "terms": {
+        "t_covpen_ilo": {
+          "coefficient": "-0.002",
+          "standard_error": "0.001",
+          "stars": "**"
+        },
+        "i_blaw_assets_wdi": {
+          "coefficient": "-0.006",
+          "standard_error": "0.002",
+          "stars": "**"
+        },
+        "i_blaw_entre_wdi": {
+          "coefficient": "-0.004",
+          "standard_error": "0.002",
+          "stars": "**"
+        },
+        "i_blaw_marri_wdi": {
+          "coefficient": "-0.003",
+          "standard_error": "0.002",
+          "stars": ""
+        },
+        "i_blaw_mobil_wdi": {
+          "coefficient": "-0.001",
+          "standard_error": "0.002",
+          "stars": ""
+        },
+        "i_blaw_parent_wdi": {
+          "coefficient": "-0.002",
+          "standard_error": "0.001",
+          "stars": ""
+        },
+        "i_blaw_pay_wdi": {
+          "coefficient": "-0.001",
+          "standard_error": "0.001",
+          "stars": ""
+        },
+        "i_blaw_work_wdi": {
+          "coefficient": "0.001",
+          "standard_error": "0.001",
+          "stars": ""
+        },
+        "sexratio_c": {
+          "coefficient": "1.997",
+          "standard_error": "2.173",
+          "stars": ""
+        },
+        "t_lifexp_c": {
+          "coefficient": "0.018",
+          "standard_error": "0.011",
+          "stars": ""
+        },
+        "t_mort5_un": {
+          "coefficient": "0.008",
+          "standard_error": "0.002",
+          "stars": "***"
+        },
+        "t_meanys_c": {
+          "coefficient": "-0.024",
+          "standard_error": "0.032",
+          "stars": ""
+        },
+        "log_pop_wdi": {
+          "coefficient": "0.085",
+          "standard_error": "1.048",
+          "stars": ""
+        },
+        "log_popdens_c": {
+          "coefficient": "-1.380",
+          "standard_error": "1.023",
+          "stars": ""
+        },
+        "pop_urb_wdi": {
+          "coefficient": "-0.013",
+          "standard_error": "0.008",
+          "stars": "*"
+        },
+        "log_gdppc_2015_wdi": {
+          "coefficient": "0.165",
+          "standard_error": "0.124",
+          "stars": ""
+        },
+        "pols_wdi": {
+          "coefficient": "-0.128",
+          "standard_error": "0.044",
+          "stars": "***"
+        },
+        "netmig_wdi": {
+          "coefficient": "-0.087",
+          "standard_error": "0.081",
+          "stars": ""
+        }
+      }
+    }
+  },
+  "figures": {
+    "rf1": {
+      "approximate_rmse": "0.12",
+      "impurity": [
+        [
+          "t_mort5_un"
+        ],
+        [
+          "t_lifexp_c"
+        ],
+        [
+          "log_gdppc_2015_wdi"
+        ],
+        [
+          "t_meanys_c"
+        ],
+        [
+          "t_covpen_ilo"
+        ],
+        [
+          "sexratio_c"
+        ],
+        [
+          "pop_urb_wdi"
+        ],
+        [
+          "pols_wdi"
+        ],
+        [
+          "i_blaw_wdi"
+        ],
+        [
+          "log_popdens_c"
+        ],
+        [
+          "log_pop_wdi"
+        ],
+        [
+          "netmig_wdi"
+        ]
+      ],
+      "permutation": [
+        [
+          "t_mort5_un"
+        ],
+        [
+          "t_lifexp_c"
+        ],
+        [
+          "log_gdppc_2015_wdi"
+        ],
+        [
+          "t_meanys_c"
+        ],
+        [
+          "t_covpen_ilo"
+        ],
+        [
+          "pols_wdi"
+        ],
+        [
+          "sexratio_c"
+        ],
+        [
+          "i_blaw_wdi"
+        ],
+        [
+          "log_popdens_c"
+        ],
+        [
+          "pop_urb_wdi"
+        ],
+        [
+          "log_pop_wdi"
+        ],
+        [
+          "netmig_wdi"
+        ]
+      ]
+    },
+    "rf2": {
+      "approximate_rmse": "0.12",
+      "impurity": [
+        [
+          "t_mort5_un"
+        ],
+        [
+          "t_lifexp_c"
+        ],
+        [
+          "log_gdppc_2015_wdi"
+        ],
+        [
+          "t_meanys_c"
+        ],
+        [
+          "t_covpen_ilo"
+        ],
+        [
+          "pop_urb_wdi"
+        ],
+        [
+          "sexratio_c"
+        ],
+        [
+          "pols_wdi"
+        ],
+        [
+          "i_blaw_assets_wdi"
+        ],
+        [
+          "log_popdens_c"
+        ],
+        [
+          "log_pop_wdi",
+          "i_blaw_parent_wdi",
+          "i_blaw_marri_wdi"
+        ],
+        [
+          "i_blaw_mobil_wdi"
+        ],
+        [
+          "netmig_wdi"
+        ],
+        [
+          "i_blaw_pay_wdi"
+        ],
+        [
+          "i_blaw_work_wdi"
+        ],
+        [
+          "i_blaw_entre_wdi"
+        ]
+      ],
+      "permutation": [
+        [
+          "t_mort5_un"
+        ],
+        [
+          "t_lifexp_c"
+        ],
+        [
+          "log_gdppc_2015_wdi"
+        ],
+        [
+          "t_meanys_c"
+        ],
+        [
+          "t_covpen_ilo"
+        ],
+        [
+          "sexratio_c"
+        ],
+        [
+          "log_popdens_c"
+        ],
+        [
+          "pols_wdi"
+        ],
+        [
+          "pop_urb_wdi"
+        ],
+        [
+          "i_blaw_assets_wdi"
+        ],
+        [
+          "i_blaw_marri_wdi"
+        ],
+        [
+          "log_pop_wdi"
+        ],
+        [
+          "i_blaw_parent_wdi"
+        ],
+        [
+          "i_blaw_mobil_wdi"
+        ],
+        [
+          "netmig_wdi"
+        ],
+        [
+          "i_blaw_pay_wdi"
+        ],
+        [
+          "i_blaw_work_wdi"
+        ],
+        [
+          "i_blaw_entre_wdi"
+        ]
+      ]
+    }
+  },
+  "appendix": {
+    "a1": {
+      "tfr_c": "Births per woman | WDI",
+      "t_covpen_ilo": "Old-age pension recipients above legal retirement age, % of population above that age | ILOSTAT",
+      "i_blaw_wdi": "Overall score, 0–100 | WBL",
+      "i_blaw_assets_wdi": "Assets score, 0–100 | WBL",
+      "i_blaw_entre_wdi": "Entrepreneurship score, 0–100 | WBL",
+      "i_blaw_marri_wdi": "Marriage score, 0–100 | WBL",
+      "i_blaw_mobil_wdi": "Mobility score, 0–100 | WBL",
+      "i_blaw_parent_wdi": "Parenthood score, 0–100 | WBL",
+      "i_blaw_pay_wdi": "Pay score, 0–100 | WBL",
+      "i_blaw_work_wdi": "Workplace score, 0–100 | WBL",
+      "sexratio_c": "Male births per female birth | WPP, WDI",
+      "t_lifexp_c": "Life expectancy at birth, years | WDI, WPP",
+      "t_mort5_un": "Under-five mortality per 1,000 live births | WPP",
+      "t_meanys_c": "Mean schooling at age 25+, years | UNDP HDR, Barro and Lee",
+      "log_pop_wdi": "Log total population | WDI",
+      "log_popdens_c": "Log people per square kilometre of land | WDI",
+      "pop_urb_wdi": "Urban share, % | WDI",
+      "log_gdppc_2015_wdi": "Log GDP per capita, constant 2015 USD | WDI",
+      "pols_wdi": "Political stability and absence of violence/terrorism, standard units | WGI",
+      "netmig_wdi": "Net migration, millions | WDI"
+    },
+    "a2": {
+      "tfr_c": {
+        "overall": [
+          "2.63",
+          "1.41",
+          "0.75",
+          "7.83"
+        ],
+        "between": [
+          "1.44",
+          "0.98",
+          "7.52"
+        ],
+        "within": [
+          "0.35",
+          "1.42",
+          "4.27"
+        ]
+      },
+      "t_covpen_ilo": {
+        "overall": [
+          "61.63",
+          "38.25",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "37.30",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "11.25",
+          "-5.93",
+          "107.96"
+        ]
+      },
+      "i_blaw_wdi": {
+        "overall": [
+          "74.96",
+          "17.89",
+          "23.75",
+          "100.00"
+        ],
+        "between": [
+          "17.17",
+          "25.83",
+          "98.54"
+        ],
+        "within": [
+          "7.24",
+          "35.77",
+          "94.34"
+        ]
+      },
+      "i_blaw_assets_wdi": {
+        "overall": [
+          "84.17",
+          "25.11",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "27.08",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "6.30",
+          "20.17",
+          "137.51"
+        ]
+      },
+      "i_blaw_entre_wdi": {
+        "overall": [
+          "83.64",
+          "17.15",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "16.06",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "9.41",
+          "1.50",
+          "133.64"
+        ]
+      },
+      "i_blaw_marri_wdi": {
+        "overall": [
+          "78.67",
+          "27.60",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "28.70",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "9.30",
+          "27.24",
+          "113.67"
+        ]
+      },
+      "i_blaw_mobil_wdi": {
+        "overall": [
+          "88.69",
+          "21.77",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "22.68",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "5.54",
+          "51.19",
+          "126.19"
+        ]
+      },
+      "i_blaw_parent_wdi": {
+        "overall": [
+          "54.07",
+          "31.99",
+          "0",
+          "100"
+        ],
+        "between": [
+          "30.2",
+          "0",
+          "100"
+        ],
+        "within": [
+          "12.1",
+          "-9.93",
+          "99.07"
+        ]
+      },
+      "i_blaw_pay_wdi": {
+        "overall": [
+          "63.65",
+          "31.11",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "28.11",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "14.08",
+          "-11.35",
+          "130.32"
+        ]
+      },
+      "i_blaw_work_wdi": {
+        "overall": [
+          "74.36",
+          "32.28",
+          "0.00",
+          "100.00"
+        ],
+        "between": [
+          "28.64",
+          "0.00",
+          "100.00"
+        ],
+        "within": [
+          "18.34",
+          "-11.36",
+          "130.61"
+        ]
+      },
+      "sexratio_c": {
+        "overall": [
+          "1.05",
+          "0.02",
+          "1.01",
+          "1.17"
+        ],
+        "between": [
+          "0.02",
+          "1.01",
+          "1.14"
+        ],
+        "within": [
+          "0.01",
+          "1.02",
+          "1.10"
+        ]
+      },
+      "t_lifexp_c": {
+        "overall": [
+          "71.77",
+          "8.50",
+          "31.53",
+          "85.51"
+        ],
+        "between": [
+          "8.56",
+          "31.53",
+          "83.68"
+        ],
+        "within": [
+          "2.55",
+          "57.85",
+          "80.05"
+        ]
+      },
+      "t_mort5_un": {
+        "overall": [
+          "30.65",
+          "37.53",
+          "1.80",
+          "238.21"
+        ],
+        "between": [
+          "38.82",
+          "2.53",
+          "238.21"
+        ],
+        "within": [
+          "15.17",
+          "-30.34",
+          "121.40"
+        ]
+      },
+      "t_meanys_c": {
+        "overall": [
+          "8.91",
+          "3.31",
+          "1.16",
+          "14.30"
+        ],
+        "between": [
+          "3.27",
+          "1.30",
+          "13.90"
+        ],
+        "within": [
+          "0.80",
+          "5.17",
+          "11.64"
+        ]
+      },
+      "log_pop_wdi": {
+        "overall": [
+          "15.97",
+          "1.98",
+          "9.79",
+          "21.08"
+        ],
+        "between": [
+          "2.04",
+          "9.79",
+          "21.05"
+        ],
+        "within": [
+          "0.12",
+          "15.48",
+          "16.35"
+        ]
+      },
+      "log_popdens_c": {
+        "overall": [
+          "4.30",
+          "1.42",
+          "0.46",
+          "9.02"
+        ],
+        "between": [
+          "1.41",
+          "0.67",
+          "8.99"
+        ],
+        "within": [
+          "0.12",
+          "3.80",
+          "4.68"
+        ]
+      },
+      "pop_urb_wdi": {
+        "overall": [
+          "59.34",
+          "22.57",
+          "8.25",
+          "100.00"
+        ],
+        "between": [
+          "22.66",
+          "11.15",
+          "100.00"
+        ],
+        "within": [
+          "3.32",
+          "38.21",
+          "69.65"
+        ]
+      },
+      "log_gdppc_2015_wdi": {
+        "overall": [
+          "8.73",
+          "1.44",
+          "5.54",
+          "11.62"
+        ],
+        "between": [
+          "1.4",
+          "5.63",
+          "11.56"
+        ],
+        "within": [
+          "0.21",
+          "7.41",
+          "9.27"
+        ]
+      },
+      "pols_wdi": {
+        "overall": [
+          "0.00",
+          "0.94",
+          "-2.77",
+          "1.76"
+        ],
+        "between": [
+          "0.92",
+          "-2.59",
+          "1.44"
+        ],
+        "within": [
+          "0.30",
+          "-1.66",
+          "1.80"
+        ]
+      },
+      "netmig_wdi": {
+        "overall": [
+          "0.02",
+          "0.25",
+          "-1.35",
+          "1.77"
+        ],
+        "between": [
+          "0.19",
+          "-0.94",
+          "1.60"
+        ],
+        "within": [
+          "0.12",
+          "-0.80",
+          "0.90"
+        ]
+      }
+    },
+    "a3": "table_a3.json"
+  }
+}
