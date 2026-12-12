@@ -8,3 +8,7 @@ paper.pdf
 
 # Python bytecode
 __pycache__/
+
+# Local data and replication outputs
+/data/
+/results/

@@ -22,7 +22,11 @@ THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """
 
-import os
+import argparse
+from pathlib import Path
+from struct import error as StructError
+
+import matplotlib
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
@@ -32,14 +36,45 @@ from sklearn.inspection import permutation_importance
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-os.chdir(r"SET_PATH")
+from replication_input import (
+    FEATURES_OVERALL as features1,
+    FEATURES_SUBINDICATORS as features2,
+    load_replication_data,
+)
+
+matplotlib.use("Agg")
 
 # ---------------------------------------------------
 # 0. Loading Data and Basic Setup
 # ---------------------------------------------------
 
-# Loading Data from Stata format
-df = pd.read_stata("replicationdata.dta")
+project_dir = Path(__file__).resolve().parent
+default_input = project_dir / "data" / "processed" / "replicationdata.dta"
+parser = argparse.ArgumentParser(description="Replicate the paper's main results.")
+parser.add_argument(
+    "--input", type=Path, default=default_input,
+    help="Stata input file (default: data/processed/replicationdata.dta in the repository)",
+)
+parser.add_argument(
+    "--output-dir", type=Path, default=project_dir / "results",
+    help="Directory for the workbook and figures (default: results in the repository)",
+)
+args = parser.parse_args()
+
+try:
+    df = load_replication_data(args.input)
+except FileNotFoundError:
+    parser.error(
+        f"Stata input file not found: {args.input}. "
+        f"Place replicationdata.dta at {default_input} or provide its path with --input."
+    )
+except (OSError, ValueError, EOFError, IndexError, StructError) as error:
+    parser.error(f"Could not read Stata input {args.input}: {error}")
+
+try:
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    parser.error(f"Could not create output directory {args.output_dir}: {error}")
 
 # Restricting Panel to relevant years (2000–2023)
 df = df[(df["year"] > 1999) & (df["year"] < 2024)]
@@ -49,21 +84,6 @@ RANDOM_STATE = 4950
 target = "tfr_c"
 country_id = "id"
 year_var = "year"
-
-# Feature-Set 1: WBL overall
-features1 = [
-    "t_covpen_ilo", "i_blaw_wdi", "sexratio_c", "t_lifexp_c", "t_mort5_un",
-    "t_meanys_c", "log_pop_wdi", "log_popdens_c", "pop_urb_wdi",
-    "log_gdppc_2015_wdi", "pols_wdi", "netmig_wdi"
-]
-
-# Feature-Set 2: WBL Sub-Indicators
-features2 = [
-    "t_covpen_ilo", "i_blaw_assets_wdi", "i_blaw_entre_wdi", "i_blaw_marri_wdi",
-    "i_blaw_mobil_wdi", "i_blaw_parent_wdi", "i_blaw_pay_wdi", "i_blaw_work_wdi",
-    "sexratio_c", "t_lifexp_c", "t_mort5_un", "t_meanys_c", "log_pop_wdi",
-    "log_popdens_c", "pop_urb_wdi", "log_gdppc_2015_wdi", "pols_wdi", "netmig_wdi"
-]
 
 # for RF/Regression only complete observations for both Feature-Sets
 all_features = list(set(features1 + features2))
@@ -409,7 +429,7 @@ def plot_combined_importance(
 
     plt.tight_layout()
     plt.savefig(filename, dpi=600, bbox_inches="tight")
-    plt.show()
+    plt.close()
     
 # ---------------------------------------------------
 # 3. OLS & FE for both Feature-Sets
@@ -497,8 +517,9 @@ results_table.loc[len(results_table)] = {
 }
 
 # Excel-Export
-results_table.to_excel("Table_1_OLS_FE.xlsx", index=False)
-print("\nExcel-Table saved: regression_results_4cols_2000.xlsx")
+table_path = args.output_dir / "Table_1_OLS_FE.xlsx"
+results_table.to_excel(table_path, index=False)
+print(f"\nExcel-Table saved: {table_path}")
 print(results_table)
 
 # ---------------------------------------------------
@@ -526,11 +547,11 @@ importance_df2 = rforest(
 plot_combined_importance(
     importance_df1,
     var_labels,
-    filename="Figure_1_Importance_WBL_overall.pdf"
+    filename=args.output_dir / "Figure_1_Importance_WBL_overall.pdf"
 )
 
 plot_combined_importance(
     importance_df2,
     var_labels,
-    filename="Figure_2_Importance_WBL_subcomponents.pdf"
+    filename=args.output_dir / "Figure_2_Importance_WBL_subcomponents.pdf"
 )
