@@ -148,6 +148,52 @@ def test_reference_source_is_opt_in(download, tmp_path, capsys):
     assert cached.read_bytes() == PAYLOAD
 
 
+def test_substitute_requires_explicit_selection(
+    download, tmp_path, monkeypatch, capsys
+):
+    run, manifests, raw_cache = download
+    source = tmp_path / "substitute.csv"
+    source.write_bytes(PAYLOAD)
+    write_manifest(manifests, kind="substitute", url=source.as_uri())
+    (manifests / "example.toml").rename(manifests / "later-release.toml")
+    (manifests / "example.toml").write_text(
+        'kind = "raw"\nblocked = "Historical release is unavailable"\n',
+        encoding="utf-8",
+    )
+    cached = tmp_path / "data/substitute/later-release/2019-01/archive.csv"
+
+    def no_connection(*args, **kwargs):
+        pytest.fail("default selection must not open the substitute source")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(download_inputs, "urlopen", no_connection)
+        assert run() == 1
+        assert capsys.readouterr().err == (
+            "example: blocked: Historical release is unavailable\n"
+        )
+        assert not cached.exists()
+
+    assert run("later-release") == 0
+    assert f"later-release (substitute): verified {cached}" in capsys.readouterr().out
+    assert cached.read_bytes() == PAYLOAD
+    assert not raw_cache.exists()
+    assert run("--offline", "later-release") == 0
+
+    assert run("example") == 1
+    assert "Historical release is unavailable" in capsys.readouterr().err
+
+
+def test_explicit_substitute_rejects_digest_mismatch(download, tmp_path, capsys):
+    run, manifests, _ = download
+    source = tmp_path / "substitute.csv"
+    source.write_bytes(b"unexpected,data\n")
+    write_manifest(manifests, kind="substitute", url=source.as_uri())
+
+    assert run("example") == 1
+    assert "example (substitute): SHA-256 mismatch" in capsys.readouterr().err
+    assert not (tmp_path / "data/substitute/example/2019-01/archive.csv").exists()
+
+
 @pytest.mark.parametrize(
     ("field", "invalid"),
     [("filename", "../escape.csv"), ("version", ".."), ("sha256", "unpinned")],

@@ -61,8 +61,10 @@ uv run --offline --no-sync pytest -q tests/test_replication_smoke.py
 
 The acquisition tests mock HTTP responses and exercise a temporary local
 file. They verify offline reuse, an interrupted transfer, HTML rejection,
-SHA-256 mismatches, blocked and unavailable vintages, and reference input
-selection. To run them directly, use
+SHA-256 mismatches, blocked and unavailable vintages, and explicit reference
+and substitute selection. The substitute checks exercise a separate cache,
+offline reuse, the substitute label, and checksum enforcement while keeping
+the historical manifest blocked. To run them directly, use
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_download_inputs.py

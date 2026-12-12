@@ -13,7 +13,20 @@ uv run --offline --no-sync python download_inputs.py --offline
 ```
 
 Pass one or more source IDs after `download_inputs.py` to select individual
-inputs. Reference sources are optional and require explicit selection.
+inputs. Reference and substitute sources require explicit selection by ID.
+For example, select a substitute with the ID `later-release` using
+
+```sh
+uv run --offline --no-sync python download_inputs.py later-release
+```
+
+The command labels substitute selections in its output and verifies the
+pinned SHA-256 digest before caching the file in `data/substitute/`.
+Keep the blocked historical source as a separate `kind = "raw"` manifest
+with its own ID and reason. Use substitute payloads only for local research
+where provider terms permit it, credit the provider, and keep the payloads
+out of Git and other distribution channels.
+
 Use `--manifest-dir` and `--data-dir` to override the repository's `sources/`
 and `data/` directories.
 
@@ -24,7 +37,7 @@ acquired files. Each downloadable entry has five fields.
 
 | Field | Value |
 | --- | --- |
-| `kind` | `raw` for panel-building inputs or `reference` for optional comparison inputs |
+| `kind` | `raw` for panel-building inputs, `reference` for optional comparison inputs, or `substitute` for an explicitly selected alternative release |
 | `version` | The pinned release, snapshot date, or other confirmed vintage |
 | `url` | The HTTPS URL for that vintage, or an absolute `file:///…` URI for an authorized local copy |
 | `sha256` | The expected 64-character lowercase hexadecimal digest of the published file |

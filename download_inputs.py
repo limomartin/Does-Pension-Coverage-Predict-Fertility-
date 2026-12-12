@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
-KINDS = {"raw", "reference"}
+KINDS = {"raw", "reference", "substitute"}
 COMPONENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]*")
 FILENAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9_.+ -]*[A-Za-z0-9_+-])?")
 DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -63,7 +63,7 @@ def load_source(path: Path) -> Source:
         raise AcquisitionError(f"unknown manifest fields: {', '.join(sorted(unknown))}")
     kind = fields.get("kind")
     if not isinstance(kind, str) or kind not in KINDS:
-        raise AcquisitionError("kind must be raw or reference")
+        raise AcquisitionError("kind must be raw, reference or substitute")
     version = fields.get("version")
     if "version" in fields and (
         not isinstance(version, str) or not COMPONENT.fullmatch(version)
@@ -188,20 +188,23 @@ def main(argv: list[str] | None = None) -> int:
     failed = False
     attempted = False
     for identifier in selected:
+        label = identifier
         try:
             if identifier not in manifests:
                 raise AcquisitionError("unknown source ID")
             source = load_source(manifests[identifier])
             if not args.sources and source.kind != "raw":
                 continue
+            if source.kind == "substitute":
+                label = f"{identifier} (substitute)"
             attempted = True
             destination = acquire(source, args.data_dir, offline=args.offline)
-            print(f"{identifier}: verified {destination}")
+            print(f"{label}: verified {destination}")
         except (AcquisitionError, HTTPException, OSError, ValueError) as error:
-            print(f"{identifier}: {error}", file=sys.stderr)
+            print(f"{label}: {error}", file=sys.stderr)
             failed = True
         except KeyboardInterrupt:
-            print(f"{identifier}: interrupted", file=sys.stderr)
+            print(f"{label}: interrupted", file=sys.stderr)
             return 130
     if not attempted and not failed:
         print("No raw sources defined in the manifest directory.")
