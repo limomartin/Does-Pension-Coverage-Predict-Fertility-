@@ -16,3 +16,21 @@ and include the snapshot in the task PR. Sync live data separately with
 
 Check the integration with `bd setup codex --check` and staged changes
 with `git diff --cached --check`.
+
+## Selecting work by complexity
+
+Use `bd ready -t task -l sol-ok` or `bd ready -t task -l terra-ok`.
+These labels estimate suitability from task scope and testability. They
+do not assert benchmark results or automatically select a model.
+
+- `complexity-low` covers bounded changes with direct checks. Either
+  named model can work independently, subject to normal PR review.
+- `complexity-medium` covers integration across tools or data formats.
+  Tasks marked `expert-review` can go to either named model with a
+  domain or tooling expert checking assumptions and results.
+- `complexity-high` covers unresolved source, statistical or equivalence
+  decisions. Keep `expert-led` work with a stronger reasoning model or
+  domain expert. Split off routine implementation once decisions are fixed.
+
+Epic labels describe overall coordination risk. Use each child's own
+labels for assignment. Reassess when new evidence changes the scope.
