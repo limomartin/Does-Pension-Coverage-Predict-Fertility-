@@ -1,6 +1,7 @@
 """Input schema shared by the replication specifications."""
 
 from os import PathLike
+from typing import BinaryIO
 
 import numpy as np
 import pandas as pd
@@ -77,7 +78,7 @@ def validate_replication_data(panel: pd.DataFrame) -> None:
             )
 
 
-def load_replication_data(path: str | PathLike[str]) -> pd.DataFrame:
+def load_replication_data(path: str | PathLike[str] | BinaryIO) -> pd.DataFrame:
     """Load and validate Stata data, preserving codes and numeric missing values."""
     panel = pd.read_stata(path, convert_categoricals=False)
     validate_replication_data(panel)

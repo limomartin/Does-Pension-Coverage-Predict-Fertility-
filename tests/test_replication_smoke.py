@@ -1,9 +1,12 @@
 """Run the replication command on the shared deterministic Stata fixture."""
 
+import hashlib
+import json
 import os
 import subprocess
 from pathlib import Path
 
+import pytest
 from openpyxl import load_workbook
 from pypdf import PdfReader
 
@@ -14,8 +17,20 @@ FIGURES = {
 }
 
 
-def test_make_replicate_writes_table_and_figures(tmp_path, synthetic_stata_path):
+@pytest.mark.parametrize(
+    ("target", "input_variable", "output_variable"),
+    [
+        ("replicate", "INPUT", "OUTPUT_DIR"),
+        ("replicate-authors", "AUTHORS_INPUT", "AUTHORS_OUTPUT_DIR"),
+    ],
+)
+def test_make_replicate_writes_table_and_figures(
+    tmp_path, synthetic_stata_path, target, input_variable, output_variable
+):
     input_path = synthetic_stata_path.rename(tmp_path / 'synthetic input "$panel".dta')
+    reconstructed_path = tmp_path / "reconstructed.dta"
+    reconstructed_path.write_bytes(b"separate reconstructed input")
+    input_bytes = input_path.read_bytes()
     output_dir = tmp_path / "replication output"
     environment = os.environ.copy()
     for variable in ("DISPLAY", "WAYLAND_DISPLAY", "MPLBACKEND"):
@@ -24,7 +39,13 @@ def test_make_replicate_writes_table_and_figures(tmp_path, synthetic_stata_path)
     environment["LOKY_MAX_CPU_COUNT"] = "1"
 
     result = subprocess.run(
-        ["make", "replicate", f"INPUT={input_path}", f"OUTPUT_DIR={output_dir}"],
+        [
+            "make",
+            target,
+            f"{input_variable}={input_path}",
+            f"{output_variable}={output_dir}",
+            *([f"INPUT={reconstructed_path}"] if target == "replicate-authors" else []),
+        ],
         cwd=PROJECT_DIR,
         env=environment,
         capture_output=True,
@@ -35,7 +56,18 @@ def test_make_replicate_writes_table_and_figures(tmp_path, synthetic_stata_path)
 
     assert result.returncode == 0, result.stdout + result.stderr
     table = "Table_1_OLS_FE.xlsx"
-    assert {path.name for path in output_dir.iterdir()} == {table, *FIGURES}
+    expected_outputs = {table, *FIGURES}
+    if target == "replicate-authors":
+        provenance = "input-provenance.json"
+        expected_outputs.add(provenance)
+        assert json.loads((output_dir / provenance).read_text()) == {
+            "kind": "authors",
+            "path": str(input_path.resolve()),
+            "sha256": hashlib.sha256(input_bytes).hexdigest(),
+        }
+        assert input_path.read_bytes() == input_bytes
+        assert reconstructed_path.read_bytes() == b"separate reconstructed input"
+    assert {path.name for path in output_dir.iterdir()} == expected_outputs
     workbook = load_workbook(output_dir / table, read_only=True, data_only=True)
     try:
         assert workbook.sheetnames == ["Sheet1"]
