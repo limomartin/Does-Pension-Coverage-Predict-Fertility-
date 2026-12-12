@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "pypdf>=7.3.1",
     "pytest",
     "ruff",
 ]

@@ -5,7 +5,7 @@ The project uses CPython 3.13, selected by `.python-version`. The
 dependencies cover the replication script's scientific and plotting imports
 and the OpenPyXL engine for its Excel output. Pandas stays on the 2.x series
 to keep the lock on the established API series used by the scientific stack.
-Pytest and Ruff are in the development dependency group.
+Pytest, Ruff, and the pypdf reader are in the development dependency group.
 
 Use GNU Make (including macOS system Make 3.81) and
 [uv](https://docs.astral.sh/uv/getting-started/installation/). Run these
@@ -44,6 +44,19 @@ schema errors. To run these checks by themselves, use
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_replication_cli.py
+```
+
+The smoke test runs `make replicate` with a deterministic synthetic Stata
+file and an output directory in a temporary location. It removes display
+environment variables, limits joblib CPU use, and exercises quoted path
+overrides. It opens the XLSX to verify the four model columns and sample
+counts, and parses both PDFs to check that each contains one page with the
+variable importance label and its specification's WBL variable. The smoke
+test runs the production model settings, including 400 trees, 30 permutation
+repeats, and seed 4950.
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_replication_smoke.py
 ```
 
 To verify the installed packages and the repository's Beads integration

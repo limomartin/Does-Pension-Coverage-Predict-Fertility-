@@ -11,12 +11,21 @@ Run `make setup` from the repository root, then place the prepared Stata panel
 at `data/processed/replicationdata.dta`. From the repository root, run
 
 ```sh
-uv run --offline --no-sync python Ewald_Puhani_Pension_Coverage_Fertility_Replicate_Main_Results.py
+make replicate
 ```
 
 The script creates `results/` and writes `Table_1_OLS_FE.xlsx`,
 `Figure_1_Importance_WBL_overall.pdf`, and
 `Figure_2_Importance_WBL_subcomponents.pdf`. It runs without a display.
+
+To use a different local input or output directory, pass either path to Make.
+Quote paths that contain spaces.
+
+```sh
+make replicate INPUT="path/to/my panel.dta" OUTPUT_DIR="path/to/my results"
+```
+
+Run `make check` to verify the workflow with synthetic data.
 
 To run from another working directory, use the repository's Python environment
 and the absolute script path. Both default paths are relative to the repository.

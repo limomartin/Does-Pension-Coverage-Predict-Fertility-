@@ -1,7 +1,17 @@
-.PHONY: setup check
+.PHONY: setup check replicate
+
+INPUT ?= data/processed/replicationdata.dta
+OUTPUT_DIR ?= results
+# Pass paths through the environment as literal values.
+override INPUT := $(value INPUT)
+override OUTPUT_DIR := $(value OUTPUT_DIR)
+export INPUT OUTPUT_DIR
 
 setup:
 	uv sync --locked
+
+replicate:
+	uv run --offline --no-sync python Ewald_Puhani_Pension_Coverage_Fertility_Replicate_Main_Results.py --input="$$INPUT" --output-dir="$$OUTPUT_DIR"
 
 check:
 	uv run --offline --no-sync pytest -q
