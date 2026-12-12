@@ -19,10 +19,10 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests replication_input.py`, and
-`ruff format --check tests replication_input.py`. Ruff covers the tests and
-the Stata loader. The replication script has existing lint and
-formatting findings.
+`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py`, and
+`ruff format --check tests adapters replication_input.py download_inputs.py`.
+Ruff covers the tests, the adapters, the Stata loader and input acquisition. The replication
+script has existing lint and formatting findings.
 
 The pytest checks execute the replication script's imports without running
 its data loading or analysis. They also write an XLSX workbook with the
@@ -46,18 +46,63 @@ schema errors. To run these checks by themselves, use
 uv run --offline --no-sync pytest -q tests/test_replication_cli.py
 ```
 
-The smoke test runs `make replicate` with a deterministic synthetic Stata
-file and an output directory in a temporary location. It removes display
-environment variables, limits joblib CPU use, and exercises quoted path
-overrides. It opens the XLSX to verify the four model columns and sample
+The smoke test runs `make replicate` and `make replicate-authors` with a
+deterministic synthetic Stata file and an output directory in a temporary
+location. It removes display environment variables, limits joblib CPU use,
+and exercises quoted path overrides. It opens the XLSX to verify the four model columns and sample
 counts, and parses both PDFs to check that each contains one page with the
 variable importance label and its specification's WBL variable. The smoke
 test runs the production model settings, including 400 trees, 30 permutation
-repeats, and seed 4950.
+repeats, and seed 4950. The authors’ path also verifies the source path and
+SHA-256 in the provenance file and checks that both the supplied and
+reconstructed inputs retain their original bytes. The CLI tests check
+that an authors’ panel with an invalid schema fails before creating the
+output directory. They also check that a standard run directed at an authors’
+output directory fails with guidance and leaves the provenance file, workbook,
+and figures byte-for-byte intact.
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_replication_smoke.py
 ```
+
+The acquisition tests mock HTTP responses and exercise a temporary local
+file. They verify offline reuse, an interrupted transfer, HTML rejection,
+SHA-256 mismatches, blocked and unavailable vintages, and explicit reference
+and substitute selection. The substitute checks exercise a separate cache,
+offline reuse, the substitute label, and checksum enforcement while keeping
+the historical manifest blocked. A synthetic ILOSTAT payload verifies that
+the CLI invokes the registered reader for fresh and cached bytes, and that
+matching checksums still produce an error when the columns do not match the
+schema. Empty synthetic Stata inputs also verify that parser errors are
+reported as schema failures. The mocked HTTPS request checks the project
+User-Agent. To run these tests directly, use
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_download_inputs.py
+```
+
+See the [source manifest contract](../sources/README.md) for running
+acquisition and storing pinned inputs.
+
+The live acquisition check uses the project CLI with the provider URLs.
+The strict target should validate five files and report both historical
+blocks with a nonzero exit status. The explicit selection should validate
+all seven files and exit successfully.
+
+```sh
+make download
+make download-with-substitutes
+uv run --offline --no-sync python download_inputs.py --offline \
+  barro-lee-v2.2 hdr-2025 wbl-2024-v1 wgi-2024 wpp-2024 ilo-2026-12-12 wdi-2025-07-02
+```
+
+The last command checks the same seven pinned files without contacting a
+source. On 12 December 2026 the CLI acquired Barro–Lee, HDR, WPP and the
+ILOSTAT substitute from their provider URLs and reused existing verified
+WBL, WGI and WDI substitute caches. The WDI substitute also passed a clean
+HTTPS acquisition. The ILOSTAT manifest pins bytes from a
+live endpoint. A later provider revision can cause a checksum failure when
+that cache is missing.
 
 To verify the installed packages and the repository's Beads integration
 before committing, run the following commands.

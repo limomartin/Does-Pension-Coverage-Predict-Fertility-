@@ -1,0 +1,5 @@
+kind = "raw"
+version = "2024-03-04"
+url = "https://datacatalogfiles.worldbank.org/ddh-published/0038489/DR0047062/WBL2024-1-0-Historical-Panel-Data.xlsx"
+sha256 = "60d5504d47adacbe9ab46a83397e91bf1326b42a556923d0c4e6bf0d18c653e5"
+filename = "WBL2024-1-0-Historical-Panel-Data.xlsx"

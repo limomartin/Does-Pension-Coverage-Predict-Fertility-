@@ -1,0 +1,5 @@
+kind = "raw"
+version = "2.2"
+url = "https://raw.githubusercontent.com/barrolee/BarroLeeDataSet/ee575b42f659bad7445dfc26d19816ede8000e47/BLData/BL2013_MF2599_v2.2.dta"
+sha256 = "c7ca4be341825f077e611cbf93280d112a31952a4f28f0a176768f46fa5debd3"
+filename = "BL2013_MF2599_v2.2.dta"

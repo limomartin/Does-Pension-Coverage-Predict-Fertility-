@@ -23,6 +23,8 @@ THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 """
 
 import argparse
+import hashlib
+import json
 from pathlib import Path
 from struct import error as StructError
 
@@ -51,25 +53,63 @@ matplotlib.use("Agg")
 project_dir = Path(__file__).resolve().parent
 default_input = project_dir / "data" / "processed" / "replicationdata.dta"
 parser = argparse.ArgumentParser(description="Replicate the paper's main results.")
-parser.add_argument(
+inputs = parser.add_mutually_exclusive_group()
+inputs.add_argument(
     "--input", type=Path, default=default_input,
     help="Stata input file (default: data/processed/replicationdata.dta in the repository)",
 )
+inputs.add_argument(
+    "--authors-input", type=Path,
+    help="Explicit local authors' Stata file with recorded input provenance",
+)
 parser.add_argument(
-    "--output-dir", type=Path, default=project_dir / "results",
-    help="Directory for the workbook and figures (default: results in the repository)",
+    "--output-dir", type=Path,
+    help="Output directory (default: results or results/authors in the repository)",
 )
 args = parser.parse_args()
+input_path = args.authors_input or args.input
+if args.output_dir is None:
+    args.output_dir = project_dir / "results"
+    if args.authors_input is not None:
+        args.output_dir /= "authors"
 
+provenance_path = args.output_dir / "input-provenance.json"
+if args.authors_input is None:
+    try:
+        provenance_path.lstat()
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        parser.error(f"Could not check input provenance {provenance_path}: {error}")
+    else:
+        parser.error(
+            f"Found authors' input provenance at {provenance_path}. "
+            "Choose a separate --output-dir for standard replication."
+        )
+
+provenance = None
 try:
-    df = load_replication_data(args.input)
+    if args.authors_input is None:
+        df = load_replication_data(input_path)
+    else:
+        input_path = input_path.resolve()
+        with input_path.open("rb") as source:
+            df = load_replication_data(source)
+            source.seek(0)
+            provenance = {
+                "kind": "authors",
+                "path": str(input_path),
+                "sha256": hashlib.file_digest(source, "sha256").hexdigest(),
+            }
 except FileNotFoundError:
+    if args.authors_input is not None:
+        parser.error(f"Authors' Stata input file not found: {input_path}")
     parser.error(
         f"Stata input file not found: {args.input}. "
         f"Place replicationdata.dta at {default_input} or provide its path with --input."
     )
 except (OSError, ValueError, EOFError, IndexError, StructError) as error:
-    parser.error(f"Could not read Stata input {args.input}: {error}")
+    parser.error(f"Could not read Stata input {input_path}: {error}")
 
 try:
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -555,3 +595,10 @@ plot_combined_importance(
     var_labels,
     filename=args.output_dir / "Figure_2_Importance_WBL_subcomponents.pdf"
 )
+
+
+if provenance is not None:
+    try:
+        provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        parser.error(f"Could not write input provenance {provenance_path}: {error}")
