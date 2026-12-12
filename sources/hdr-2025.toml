@@ -1,0 +1,5 @@
+kind = "raw"
+version = "2025"
+url = "https://hdr.undp.org/sites/default/files/2025_HDR/HDR25_Composite_indices_complete_time_series.csv"
+sha256 = "61ed82e5b66c88dfca8ff9fac775c63981ecab6a254862af97acacc41c143117"
+filename = "HDR25_Composite_indices_complete_time_series.csv"
