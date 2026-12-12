@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from platform import python_version
 from struct import error as StructError
 
 import matplotlib
@@ -37,11 +38,18 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 import matplotlib.pyplot as plt
 import seaborn as sns
+import sklearn
 
 from replication_input import (
     FEATURES_OVERALL as features1,
     FEATURES_SUBINDICATORS as features2,
     load_replication_data,
+)
+
+from replication_statistics import (
+    forest_statistics,
+    input_metadata,
+    regression_statistics,
 )
 
 matplotlib.use("Agg")
@@ -89,18 +97,17 @@ if args.authors_input is None:
 
 provenance = None
 try:
-    if args.authors_input is None:
-        df = load_replication_data(input_path)
-    else:
-        input_path = input_path.resolve()
-        with input_path.open("rb") as source:
-            df = load_replication_data(source)
-            source.seek(0)
-            provenance = {
-                "kind": "authors",
-                "path": str(input_path),
-                "sha256": hashlib.file_digest(source, "sha256").hexdigest(),
-            }
+    input_path = input_path.resolve()
+    with input_path.open("rb") as source:
+        df = load_replication_data(source)
+        source.seek(0)
+        input_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
+    if args.authors_input is not None:
+        provenance = {
+            "kind": "authors",
+            "path": str(input_path),
+            "sha256": input_sha256,
+        }
 except FileNotFoundError:
     if args.authors_input is not None:
         parser.error(f"Authors' Stata input file not found: {input_path}")
@@ -341,6 +348,8 @@ def rforest(df_model, features):
     importance_df.attrs["predictions"] = prediction_df
     importance_df.attrs["oob_rmse"] = oob_rmse
     importance_df.attrs["rmse"] = rmse
+    importance_df.attrs["observations"] = len(X)
+    importance_df.attrs["economies"] = df_model[country_id].nunique()
     importance_df.attrs["mae"] = mae
     
     # 7. Permutation Importance
@@ -524,8 +533,8 @@ n_ols2 = int(ols2.nobs)
 n_fe1 = int(fe1.nobs)
 n_fe2 = int(fe2.nobs)
 
-n_clust_ols1 = int(df[[country_id, target] + features1].dropna()[country_id].nunique())
-n_clust_ols2 = int(df[[country_id, target] + features2].dropna()[country_id].nunique())
+n_clust_ols1 = ols1.cov_kwds["groups"].nunique()
+n_clust_ols2 = ols2.cov_kwds["groups"].nunique()
 
 n_entities_fe1 = int(fe1.entity_info["total"])
 n_entities_fe2 = int(fe2.entity_info["total"])
@@ -602,3 +611,29 @@ if provenance is not None:
         provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     except OSError as error:
         parser.error(f"Could not write input provenance {provenance_path}: {error}")
+
+statistics = {
+    "input": input_metadata(
+        input_path, input_sha256, default_input.with_name("summary.json"),
+        authors=args.authors_input is not None,
+    ),
+    "versions": {"python": python_version(), "scikit_learn": sklearn.__version__},
+    "table_1": {
+        "ols1": regression_statistics(ols1, ols1.bse, ols1.rsquared, n_clust_ols1, rmse_ols1),
+        "ols2": regression_statistics(ols2, ols2.bse, ols2.rsquared, n_clust_ols2, rmse_ols2),
+        "fe1": regression_statistics(fe1, fe1.std_errors, fe1.rsquared_within, n_entities_fe1, rmse_fe1),
+        "fe2": regression_statistics(fe2, fe2.std_errors, fe2.rsquared_within, n_entities_fe2, rmse_fe2),
+    },
+    "figures": {
+        "rf1": forest_statistics(importance_df1),
+        "rf2": forest_statistics(importance_df2),
+    },
+}
+statistics_path = args.output_dir / "statistics.json"
+try:
+    statistics_path.write_text(
+        json.dumps(statistics, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
+except OSError as error:
+    parser.error(f"Could not write statistics {statistics_path}: {error}")
+print(f"\nModel statistics saved: {statistics_path}")

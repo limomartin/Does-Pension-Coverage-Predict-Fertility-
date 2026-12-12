@@ -48,8 +48,9 @@ make replicate
 ```
 
 The script creates `results/` and writes `Table_1_OLS_FE.xlsx`,
-`Figure_1_Importance_WBL_overall.pdf`, and
-`Figure_2_Importance_WBL_subcomponents.pdf`. It runs without a display.
+`Figure_1_Importance_WBL_overall.pdf`,
+`Figure_2_Importance_WBL_subcomponents.pdf`, and `statistics.json`. It runs
+without a display. See the [statistics export contract](docs/published.md#statistics-export).
 
 To use a different local input or output directory, pass either path to Make.
 Quote paths that contain spaces.
@@ -57,6 +58,14 @@ Quote paths that contain spaces.
 ```sh
 make replicate INPUT="path/to/my panel.dta" OUTPUT_DIR="path/to/my results"
 ```
+
+Run `make verify` after replication to compare the saved statistics with
+Table 1 and Figures 1 and 2. Set `OUTPUT_DIR` to the replication output
+directory if it differs from `results`. For authors’ output in the default
+location, run `make verify OUTPUT_DIR=results/authors`. A comparison with
+required mismatches or missing evidence exits nonzero and writes
+`verification.json` alongside `statistics.json`. See the
+[published comparison rules](docs/published.md#verification-report).
 
 Run `make check` to verify the workflow with synthetic data.
 

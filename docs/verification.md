@@ -19,8 +19,8 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`, and
-`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`.
+`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`, and
+`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`.
 Ruff covers the tests, adapters, Stata loader, acquisition, panel build and comparison. The replication
 script has existing lint and formatting findings.
 
@@ -179,3 +179,47 @@ containing spaces. They check matching despite different row orders,
 economy-years present in only one panel, missing values on either side,
 signed numeric differences, numeric panel keys, mixed ID schemes, and absent
 or unreadable references.
+
+## Published evidence
+
+Read the [source locations and comparison rules](published.md). Run
+`uv run --offline --no-sync pytest -q tests/test_published.py tests/test_table_a3.py`
+to check regression coverage, sample totals, reported ranks and appendix
+structure offline. These tests run under `make check` without the PDF.
+For a source audit, run `sha256sum paper.pdf` on a separately obtained copy
+and compare to `source.sha256` before inspecting the cited pages.
+
+## Statistics export
+
+The [statistics export contract](published.md#statistics-export) describes the
+JSON produced by both replication commands. The fixture checks verify the
+input checksum and versions, compare rounded regression cells with the
+workbook, and compare the normalized series with the signed widths of bars
+drawn in both PDFs. The fixture uses 95 regression observations per
+specification and 94 forest observations.
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_replication_statistics.py tests/test_replication_smoke.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate
+```
+
+With the reconstruction in `data/processed`, check that
+`results/statistics.json` identifies the same SHA-256 and substitute pins
+as `data/processed/summary.json`.
+
+## Published comparison
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_verify_statistics.py
+make verify OUTPUT_DIR=results
+```
+
+The tests cover closed decimal boundaries, significance thresholds,
+required fields, exact sample counts, inconsistent sample ratios, forest
+ties and inversions, and missing or malformed statistics files. They also
+exercise the successful command with synthetic published-compatible data.
+The reconstructed panel with the current ILO and WDI substitutes yields
+721 observations in 182 economies in each regression, compared with 738
+observations in 183 economies in the paper. Its verification is expected to
+exit nonzero. Read the report for the individual coefficient, fit, and
+ranking discrepancies.
