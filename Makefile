@@ -1,18 +1,20 @@
-.PHONY: setup check download download-with-substitutes replicate replicate-authors
+.PHONY: setup check download download-with-substitutes replicate replicate-authors data data-with-substitutes compare-data
 
 AVAILABLE_SOURCES := barro-lee-v2.2 hdr-2025 wbl-2024-v1 wgi-2024 wpp-2024
 SUBSTITUTE_SOURCES := ilo-2026-12-12 wdi-2025-07-02
-CHECK_PATHS := tests adapters replication_input.py download_inputs.py
+CHECK_PATHS := tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py
 
 INPUT ?= data/processed/replicationdata.dta
 OUTPUT_DIR ?= results
 AUTHORS_OUTPUT_DIR ?= results/authors
+COMPARE_OUTPUT_DIR ?= results/comparison
 # Pass paths through the environment as literal values.
 override INPUT := $(value INPUT)
 override OUTPUT_DIR := $(value OUTPUT_DIR)
 override AUTHORS_INPUT := $(value AUTHORS_INPUT)
 override AUTHORS_OUTPUT_DIR := $(value AUTHORS_OUTPUT_DIR)
-export INPUT OUTPUT_DIR AUTHORS_INPUT AUTHORS_OUTPUT_DIR
+override COMPARE_OUTPUT_DIR := $(value COMPARE_OUTPUT_DIR)
+export INPUT OUTPUT_DIR AUTHORS_INPUT AUTHORS_OUTPUT_DIR COMPARE_OUTPUT_DIR
 
 setup:
 	uv sync --locked
@@ -34,3 +36,12 @@ check:
 	uv run --offline --no-sync pytest -q
 	uv run --offline --no-sync ruff check $(CHECK_PATHS)
 	uv run --offline --no-sync ruff format --check $(CHECK_PATHS)
+
+data:
+	uv run --offline --no-sync python build_panel.py
+
+data-with-substitutes:
+	uv run --offline --no-sync python build_panel.py --with-substitutes
+
+compare-data:
+	uv run --offline --no-sync python compare_data.py --input="$$INPUT" --authors-input="$$AUTHORS_INPUT" --output-dir="$$COMPARE_OUTPUT_DIR"
