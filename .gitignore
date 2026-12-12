@@ -4,3 +4,4 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+paper.pdf
