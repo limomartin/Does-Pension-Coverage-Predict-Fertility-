@@ -46,14 +46,18 @@ schema errors. To run these checks by themselves, use
 uv run --offline --no-sync pytest -q tests/test_replication_cli.py
 ```
 
-The smoke test runs `make replicate` with a deterministic synthetic Stata
-file and an output directory in a temporary location. It removes display
-environment variables, limits joblib CPU use, and exercises quoted path
-overrides. It opens the XLSX to verify the four model columns and sample
+The smoke test runs `make replicate` and `make replicate-authors` with a
+deterministic synthetic Stata file and an output directory in a temporary
+location. It removes display environment variables, limits joblib CPU use,
+and exercises quoted path overrides. It opens the XLSX to verify the four model columns and sample
 counts, and parses both PDFs to check that each contains one page with the
 variable importance label and its specification's WBL variable. The smoke
 test runs the production model settings, including 400 trees, 30 permutation
-repeats, and seed 4950.
+repeats, and seed 4950. The authors’ path also verifies the source path and
+SHA-256 in the provenance file and checks that both the supplied and
+reconstructed inputs retain their original bytes. The CLI tests check
+that an authors’ panel with an invalid schema fails before creating the
+output directory.
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_replication_smoke.py

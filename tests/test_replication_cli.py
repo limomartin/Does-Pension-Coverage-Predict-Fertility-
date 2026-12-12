@@ -59,3 +59,17 @@ def test_unreadable_stata_data_reports_input_path(tmp_path):
     assert "Could not read Stata input" in result.stderr
     assert "invalid.dta" in result.stderr
     assert "Traceback" not in result.stderr
+
+
+def test_authors_input_uses_shared_schema_validation(tmp_path):
+    author_path = tmp_path / "incomplete authors panel.dta"
+    pd.DataFrame({"year": [2000]}).to_stata(author_path, write_index=False)
+    output_dir = tmp_path / "author results"
+    result = run_replication(
+        tmp_path, "--authors-input", str(author_path), "--output-dir", str(output_dir)
+    )
+
+    assert result.returncode != 0
+    assert author_path.name in result.stderr
+    assert "Missing required Stata columns" in result.stderr
+    assert not output_dir.exists()
