@@ -1,0 +1,20 @@
+[project]
+name = "pension-coverage-fertility"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "linearmodels",
+    "matplotlib",
+    "numpy",
+    "openpyxl",
+    "pandas>=2.2.3,<3",
+    "scikit-learn",
+    "seaborn",
+    "statsmodels",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]

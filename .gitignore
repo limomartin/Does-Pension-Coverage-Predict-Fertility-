@@ -5,3 +5,6 @@
 .beads/proxieddb/
 *.gate.lock*
 paper.pdf
+
+# Python bytecode
+__pycache__/
