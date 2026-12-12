@@ -1,0 +1,5 @@
+kind = "substitute"
+version = "2026-12-12"
+url = "https://rplumber.ilo.org/data/indicator/?id=SDG_0131_SEX_SOC_RT_A"
+sha256 = "10bb9fbb16fade32cfc66162cf1ce28ed4466c9436a7e95c7cb767b31b450054"
+filename = "SDG_0131_SEX_SOC_RT_A.csv"
