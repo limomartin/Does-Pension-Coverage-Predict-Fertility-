@@ -19,10 +19,10 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests replication_input.py`, and
-`ruff format --check tests replication_input.py`. Ruff covers the tests and
-the Stata loader. The replication script has existing lint and
-formatting findings.
+`pytest -q`, `ruff check tests replication_input.py download_inputs.py`, and
+`ruff format --check tests replication_input.py download_inputs.py`. Ruff
+covers the tests, the Stata loader, and input acquisition. The replication
+script has existing lint and formatting findings.
 
 The pytest checks execute the replication script's imports without running
 its data loading or analysis. They also write an XLSX workbook with the
@@ -46,18 +46,36 @@ schema errors. To run these checks by themselves, use
 uv run --offline --no-sync pytest -q tests/test_replication_cli.py
 ```
 
-The smoke test runs `make replicate` with a deterministic synthetic Stata
-file and an output directory in a temporary location. It removes display
-environment variables, limits joblib CPU use, and exercises quoted path
-overrides. It opens the XLSX to verify the four model columns and sample
+The smoke test runs `make replicate` and `make replicate-authors` with a
+deterministic synthetic Stata file and an output directory in a temporary
+location. It removes display environment variables, limits joblib CPU use,
+and exercises quoted path overrides. It opens the XLSX to verify the four model columns and sample
 counts, and parses both PDFs to check that each contains one page with the
 variable importance label and its specification's WBL variable. The smoke
 test runs the production model settings, including 400 trees, 30 permutation
-repeats, and seed 4950.
+repeats, and seed 4950. The authors’ path also verifies the source path and
+SHA-256 in the provenance file and checks that both the supplied and
+reconstructed inputs retain their original bytes. The CLI tests check
+that an authors’ panel with an invalid schema fails before creating the
+output directory.
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_replication_smoke.py
 ```
+
+The acquisition tests mock HTTP responses and exercise a temporary local
+file. They verify offline reuse, an interrupted transfer, HTML rejection,
+SHA-256 mismatches, blocked and unavailable vintages, and explicit reference
+and substitute selection. The substitute checks exercise a separate cache,
+offline reuse, the substitute label, and checksum enforcement while keeping
+the historical manifest blocked. To run them directly, use
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_download_inputs.py
+```
+
+See the [source manifest contract](../sources/README.md) for running
+acquisition and storing pinned inputs.
 
 To verify the installed packages and the repository's Beads integration
 before committing, run the following commands.

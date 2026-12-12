@@ -36,3 +36,20 @@ Relative paths you pass explicitly are interpreted from your working directory.
   /path/to/repo/Ewald_Puhani_Pension_Coverage_Fertility_Replicate_Main_Results.py \
   --input /path/to/replicationdata.dta --output-dir /path/to/results
 ```
+
+## Replicate from the authors’ panel
+
+If you have the authors’ Stata panel locally, supply the file explicitly.
+
+```sh
+make replicate-authors AUTHORS_INPUT="path/to/authors panel.dta"
+```
+
+This runs the analysis directly from the supplied file. It validates the
+[Stata input contract](docs/stata-input.md) and writes the workbook, figures,
+and `input-provenance.json` under `results/authors/`. The JSON records the
+input kind, resolved local path, and SHA-256 digest. The file is read in place
+and the reconstructed panel stays at `data/processed/replicationdata.dta`.
+Use `AUTHORS_OUTPUT_DIR` to choose another output directory or pass
+`--authors-input` to the Python script with an optional `--output-dir`.
+An authorized remote URL for the authors’ panel has yet to be verified.
