@@ -1,0 +1,24 @@
+name: macOS 15 replication verification
+
+on:
+  push:
+    branches:
+      - 'verification/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv if needed
+        run: command -v uv || brew install uv
+      - name: Verify setup and checks
+        run: |
+          /usr/bin/make --version
+          /usr/bin/make setup
+          /usr/bin/make setup
+          UV_OFFLINE=1 /usr/bin/make check
