@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "pension",
+  "project_id": "57ef4c7b-b32f-4937-adb2-3e0c5a1676a7"
+}
