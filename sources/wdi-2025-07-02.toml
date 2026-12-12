@@ -1,0 +1,5 @@
+kind = "substitute"
+version = "2025-07-02"
+url = "https://databankfiles.worldbank.org/public/ddpext_download/Archive/WDI_excel_2025_07_02.zip"
+sha256 = "b33fef211eeebaa43f668f822e7825ea737d7ffada1787d495ee042b4821eaf3"
+filename = "WDI_excel_2025_07_02.zip"

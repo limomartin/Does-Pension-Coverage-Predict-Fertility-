@@ -1,0 +1,5 @@
+kind = "raw"
+version = "2024-11-07"
+url = "https://datacatalogfiles.worldbank.org/ddh-published/0038026/DR0046190/wgidataset.dta"
+sha256 = "9452974e7998b022925fbad34739cfa57d0d13d75944139daa51b49cbfd6bad4"
+filename = "wgidataset.dta"
