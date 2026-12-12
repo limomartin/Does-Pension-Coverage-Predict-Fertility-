@@ -69,4 +69,7 @@ input kind, resolved local path, and SHA-256 digest. The file is read in place
 and the reconstructed panel stays at `data/processed/replicationdata.dta`.
 Use `AUTHORS_OUTPUT_DIR` to choose another output directory or pass
 `--authors-input` to the Python script with an optional `--output-dir`.
+If a directory already contains `input-provenance.json`, standard replication
+stops before writing outputs. Choose a separate directory with `OUTPUT_DIR`
+for Make or `--output-dir` for the Python script.
 An authorized remote URL for the authors’ panel has yet to be verified.

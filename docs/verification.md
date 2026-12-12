@@ -57,7 +57,9 @@ repeats, and seed 4950. The authors’ path also verifies the source path and
 SHA-256 in the provenance file and checks that both the supplied and
 reconstructed inputs retain their original bytes. The CLI tests check
 that an authors’ panel with an invalid schema fails before creating the
-output directory.
+output directory. They also check that a standard run directed at an authors’
+output directory fails with guidance and leaves the provenance file, workbook,
+and figures byte-for-byte intact.
 
 ```sh
 uv run --offline --no-sync pytest -q tests/test_replication_smoke.py

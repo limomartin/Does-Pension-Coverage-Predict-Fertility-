@@ -73,6 +73,20 @@ if args.output_dir is None:
     if args.authors_input is not None:
         args.output_dir /= "authors"
 
+provenance_path = args.output_dir / "input-provenance.json"
+if args.authors_input is None:
+    try:
+        provenance_path.lstat()
+    except FileNotFoundError:
+        pass
+    except OSError as error:
+        parser.error(f"Could not check input provenance {provenance_path}: {error}")
+    else:
+        parser.error(
+            f"Found authors' input provenance at {provenance_path}. "
+            "Choose a separate --output-dir for standard replication."
+        )
+
 provenance = None
 try:
     if args.authors_input is None:
@@ -584,7 +598,6 @@ plot_combined_importance(
 
 
 if provenance is not None:
-    provenance_path = args.output_dir / "input-provenance.json"
     try:
         provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
     except OSError as error:
