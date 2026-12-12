@@ -21,7 +21,7 @@ dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
 `pytest -q`, `ruff check tests replication_input.py`, and
 `ruff format --check tests replication_input.py`. Ruff covers the tests and
-the Stata loader. The archived replication script has existing lint and
+the Stata loader. The replication script has existing lint and
 formatting findings.
 
 The pytest checks execute the replication script's imports without running
@@ -37,6 +37,14 @@ Different rows have missing WBL values in each specification. The tests
 verify schema errors, fit both regression specifications, and fit both
 random forests on the shared complete-case sample. See the
 [Stata input contract](stata-input.md) for the required columns and key rules.
+
+The CLI checks run the script from a temporary directory with no X11 display
+and verify the diagnostics for missing data, unreadable Stata files, and
+schema errors. To run these checks by themselves, use
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_replication_cli.py
+```
 
 To verify the installed packages and the repository's Beads integration
 before committing, run the following commands.
