@@ -132,3 +132,36 @@ for field in ("sexratio_c", "t_lifexp_c", "t_meanys_c"):
     print(field, sources[field].value_counts(dropna=False))
 PY
 ```
+
+## Panel and estimation samples
+
+Run `make check` for the offline tests, including divergent sample masks,
+benchmark-only and sample-only economies, repeat builds and protection of
+existing data. With the locked environment installed, `make data` should
+fail with both unavailable releases identified. To exercise the substitute
+build and replication, run the following from the repository root. This
+uses the network if any pin is absent or fails its checksum.
+
+```sh
+make data-with-substitutes
+uv run --offline --no-sync python - <<'PY'
+from pathlib import Path
+import pandas as pd
+from replication_input import load_replication_data
+
+out = Path("data/processed")
+panel = load_replication_data(out / "replicationdata.dta")
+samples = pd.read_csv(out / "samples.csv")
+assert panel.isna().equals(pd.read_csv(out / "sources.csv").isna())
+assert panel[["id", "year"]].equals(samples[["id", "year"]].astype({"year":"int32"}))
+assert samples.overall.equals(samples.subindicators)
+assert samples.overall.equals(samples.forests)
+assert samples.forests.equals(panel.notna().all(axis=1))
+print(samples.loc[samples.forests, "year"].value_counts())
+PY
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate OUTPUT_DIR=results/panel-smoke
+```
+
+The equality of sample flags is specific to these pins. Compare the
+printed counts with the [diagnostic](alignment.md#estimation-samples)
+and check for the workbook and both figures in the chosen directory.

@@ -22,10 +22,26 @@ Stata panel is a separate step.
 See the [source manifest guide](sources/README.md) for offline validation
 and [data provenance](docs/data-sources.md) for release and use details.
 
+## Build the panel
+
+After `make setup`, `make data` reports the two unavailable historical
+releases and stops before writing any output. To accept the ILOSTAT and
+WDI substitutes above, run
+
+```sh
+make data-with-substitutes
+```
+
+This downloads or reuses the seven pinned files, checks them and builds
+`data/processed/replicationdata.dta`. It preserves any different panel
+already at that path and stops until you move it. See the
+[sample audit](docs/alignment.md#estimation-samples) for exclusions,
+provenance and differences from the published sample.
+
 ## Run the replication
 
-Run `make setup` from the repository root, then place the prepared Stata panel
-at `data/processed/replicationdata.dta`. From the repository root, run
+After setup, use the built panel or place a prepared Stata panel at
+`data/processed/replicationdata.dta`. From the repository root, run
 
 ```sh
 make replicate

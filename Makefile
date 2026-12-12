@@ -1,8 +1,8 @@
-.PHONY: setup check download download-with-substitutes replicate replicate-authors
+.PHONY: setup check download download-with-substitutes replicate replicate-authors data data-with-substitutes
 
 AVAILABLE_SOURCES := barro-lee-v2.2 hdr-2025 wbl-2024-v1 wgi-2024 wpp-2024
 SUBSTITUTE_SOURCES := ilo-2026-12-12 wdi-2025-07-02
-CHECK_PATHS := tests adapters replication_input.py download_inputs.py
+CHECK_PATHS := tests adapters replication_input.py download_inputs.py build_panel.py
 
 INPUT ?= data/processed/replicationdata.dta
 OUTPUT_DIR ?= results
@@ -34,3 +34,9 @@ check:
 	uv run --offline --no-sync pytest -q
 	uv run --offline --no-sync ruff check $(CHECK_PATHS)
 	uv run --offline --no-sync ruff format --check $(CHECK_PATHS)
+
+data:
+	uv run --offline --no-sync python build_panel.py
+
+data-with-substitutes:
+	uv run --offline --no-sync python build_panel.py --with-substitutes

@@ -90,12 +90,14 @@ ALIASES = {
 
 def load_with_substitutes(
     data_dir: Path = ROOT / "data",
+    *,
+    offline: bool = True,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Verify local pins, explicitly selecting the substitute ILO and WDI releases."""
     frames = {}
     for source, manifest in SUBSTITUTE_BUILD.items():
         spec = load_source(ROOT / "sources" / f"{manifest}.toml")
-        frames[source] = READERS[manifest](acquire(spec, data_dir, offline=True))
+        frames[source] = READERS[manifest](acquire(spec, data_dir, offline=offline))
     return align_sources(frames)
 
 
