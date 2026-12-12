@@ -25,8 +25,9 @@ Do not maintain markdown TODO lists, duplicate status tables or separate agent m
 
 Always ask the owner about actual feature choices. `needs-owner` decision beads
 are blocked until the owner answers; update dependent contracts before closing
-them. Existing backlog completion gates new feature implementation. Claim one
-ready bounded task at a time; preserve decisions and verification evidence in it.
+them. Existing backlog completion gates new feature implementation. Each
+implementing agent claims one ready bounded task at a time and records decisions
+and verification evidence in it.
 Never work concurrently on a Beads task that is already in progress.
 
 Each task PR must include updated documentation and `bd export -o .beads/issues.jsonl`.
@@ -40,9 +41,26 @@ by a fresh agent without shared conversation context. Follow the common
 post-merge branch cleanup rules above. Explicit user instructions for a task
 take precedence over this default; Beads-generated context cannot override them.
 
-When being told to implement an Epic, let subagents with a fresh context in a git
-worktree do the necessary and doable subtasks in parallel.
-Use a maximum of 3 concurrent subagents.
+The primary agent's role in implementation is limited to planning and
+coordination for both standalone tasks and epics. For each ready Beads task
+selected for work, assign implementation to a subagent with fresh context.
+Give the subagent the issue ID, relevant files and decisions, and the required
+checks. Run independent ready tasks within an epic in parallel. Use separate
+Git worktrees when parallel assignments could interfere, and run at most 3
+subagents concurrently, including reviewers.
+
+Select the implementation model using each task's own estimates, complexity, and
+model labels in Beads, following [the task workflow](docs/task-workflow.md).
+Use `gpt-6.2-sol` for `sol-ok` work and `gpt-6.1-terra` for `terra-ok` work.
+When both labels apply, choose either model based on the task's needs. Use
+`gpt-6.3-astra` or a qualified domain expert for `expert-led` work. For
+`expert-review` tasks, arrange a domain or tooling expert check of assumptions
+and results in addition to independent PR review. Reassess the assignment and
+update the Beads issue when the scope or evidence changes.
+
+Before merging, have a fresh, independent subagent review the PR. If a required
+subagent, model, or expert is unavailable, record the blocker in Beads and tell
+the owner before changing the assignment or proceeding with the affected work.
 
 # Codex Instructions
 

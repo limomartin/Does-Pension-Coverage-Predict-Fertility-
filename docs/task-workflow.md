@@ -20,8 +20,10 @@ with `git diff --cached --check`.
 ## Selecting work by complexity
 
 Use `bd ready -t task -l sol-ok` or `bd ready -t task -l terra-ok`.
-These labels estimate suitability from task scope and testability. They
-do not assert benchmark results or automatically select a model.
+These labels estimate suitability from task scope and testability. The
+coordinating agent must follow the labels when assigning an implementation
+model, as specified in [AGENTS.md](../AGENTS.md). When both `sol-ok` and
+`terra-ok` apply, choose either model based on the task's needs.
 
 - `complexity-low` covers bounded changes with direct checks. Either
   named model can work independently, subject to normal PR review.
