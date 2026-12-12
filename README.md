@@ -48,8 +48,9 @@ make replicate
 ```
 
 The script creates `results/` and writes `Table_1_OLS_FE.xlsx`,
-`Figure_1_Importance_WBL_overall.pdf`, and
-`Figure_2_Importance_WBL_subcomponents.pdf`. It runs without a display.
+`Figure_1_Importance_WBL_overall.pdf`,
+`Figure_2_Importance_WBL_subcomponents.pdf`, and `statistics.json`. It runs
+without a display. See the [statistics export contract](docs/published.md#statistics-export).
 
 To use a different local input or output directory, pass either path to Make.
 Quote paths that contain spaces.

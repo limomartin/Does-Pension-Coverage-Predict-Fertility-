@@ -19,8 +19,8 @@ make check
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
 virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`, and
-`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py`.
+`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`, and
+`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`.
 Ruff covers the tests, adapters, Stata loader, acquisition, panel build and comparison. The replication
 script has existing lint and formatting findings.
 
@@ -188,3 +188,21 @@ to check regression coverage, sample totals, reported ranks and appendix
 structure offline. These tests run under `make check` without the PDF.
 For a source audit, run `sha256sum paper.pdf` on a separately obtained copy
 and compare to `source.sha256` before inspecting the cited pages.
+
+## Statistics export
+
+The [statistics export contract](published.md#statistics-export) describes the
+JSON produced by both replication commands. The fixture checks verify the
+input checksum and versions, compare rounded regression cells with the
+workbook, and compare the normalized series with the signed widths of bars
+drawn in both PDFs. The fixture uses 95 regression observations per
+specification and 94 forest observations.
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_replication_statistics.py tests/test_replication_smoke.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate
+```
+
+With the reconstruction in `data/processed`, check that
+`results/statistics.json` identifies the same SHA-256 and substitute pins
+as `data/processed/summary.json`.

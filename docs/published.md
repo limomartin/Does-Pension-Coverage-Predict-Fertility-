@@ -60,3 +60,25 @@ precision even where inconsistent within a row. [Table A3](table-a3.md)
 (pp. 17–18) supplies economy totals in the linked JSON file. These appendix
 checks help diagnose input differences. They cannot establish identical
 economy-year keys or reproduce the original microdata.
+
+## Statistics export
+
+Both replication commands write `statistics.json` to the chosen output
+directory. `table_1` and `figures` use the model and variable keys from the
+reference. Values retain the models’ floating-point precision and use JSON
+`null` for undefined statistics.
+
+- Each `table_1` model has `economies`, `observations`, `t_bar`,
+  `r_squared`, `rmse`, and `terms`. Each fitted term records its
+  `coefficient`, clustered `standard_error`, and `p_value`. OLS includes
+  `const` even though the workbook omits that row.
+- Each `figures` model has `economies`, `observations`, `t_bar`, `rmse`,
+  and `oob_rmse`. The `impurity` and `permutation` objects map feature names
+  to the normalized values used to draw the two bar series.
+- `input` records the absolute Stata file `path`, its `sha256`, and its
+  `kind`. Explicit authors’ input has kind `authors`. Standard input has
+  kind `substitutes` when its hash matches `data/processed/summary.json`.
+  The `substitutes` object records the matching substitute source pins.
+  Other standard inputs have kind `unclassified` and an empty
+  `substitutes` object.
+- `versions` records the actual `python` and `scikit_learn` versions.
