@@ -112,3 +112,23 @@ uv pip check
 bd setup codex --check
 git diff --cached --check
 ```
+
+## Table A1 transformations
+
+Synthetic rows check all model fields, invalid log inputs, WBL bounds and
+same-row supplementation. With the seven pinned files already cached, the
+offline smoke check also compares missing values to the source record.
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_transform.py
+uv run --offline --no-sync python - <<'PY'
+from adapters.alignment import load_with_substitutes
+from adapters.transform import transform
+aligned, _ = load_with_substitutes()
+panel, sources = transform(aligned)
+assert panel.isna().equals(sources.isna())
+print(panel.shape, panel.dropna().shape)
+for field in ("sexratio_c", "t_lifexp_c", "t_meanys_c"):
+    print(field, sources[field].value_counts(dropna=False))
+PY
+```

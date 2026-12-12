@@ -29,8 +29,9 @@ and do not redistribute. Cite each producer, dataset, release, URL and actual
 access date, link its license, describe changes and avoid implying endorsement.
 Retain source identifiers, dates and missing values through extraction.
 Keep 2000–2023 for analysis. Table A1 allows supplements only for missing
-primary observations in the same economy and year. No interpolation, time
-shift, aggregate assignment or duplicate selection is inferred here.
+primary observations in the same economy and year. Follow the
+[alignment rules](alignment.md) before applying Table A1.
+Do not interpolate, assign aggregates or pick among duplicate keys.
 A newer or uncertain substitute requires explicit opt-in and a pinned
 checksum. Leave an unavailable historical input blocked.
 
@@ -40,6 +41,17 @@ are blocked. The opt-in acquisition target selects the pinned 12 December
 WGI 2024, WPP 2024, HDR 2025 and Barro–Lee v2.2. The target validates
 each file against its checksum and source schema. See the
 [source manifest guide](../sources/README.md) for the commands.
+
+## Table A1 panel
+
+`adapters.transform.transform(aligned)` returns the [script input](stata-input.md)
+and an identically shaped source record. Both retain every aligned
+`id` and `year`. Each observed model value has a source key from
+`adapters.alignment.SUBSTITUTE_BUILD`, which identifies the pinned
+manifest. Missing values have missing source keys. Conversion precedes
+supplementation so the WDI sex ratio stays in its published units.
+Nonpositive log inputs and WBL scores outside 0–100 stop the build to
+avoid silently changing the estimation sample.
 
 ## ILOSTAT
 
@@ -87,8 +99,10 @@ calendar year. Natural logs are inferred from Table A2 and require positive inpu
 Use the [WBL](https://datacatalog.worldbank.org/search/dataset/0038489)
 [1.0 historical panel](https://wbl.worldbank.org/content/dam/sites/wbl/documents/2024/WBL2024-1-0-Historical-Panel-Data.xlsx),
 file dated 4 March 2024, sheet `WBL Panel 2024`, 1971–2024.
-Keep Economy Code, ISO Code and Report Year. Alignment of report year to
-the paper’s year remains unverified. Use the supplied WBL INDEX for
+Keep Economy Code, ISO Code and Report Year. Use the preceding calendar
+year for the legal framework as documented
+in the alignment rules. The authors’ actual merge remains unverified.
+Use the supplied WBL INDEX for
 `i_blaw_wdi`. Assets, Entrepreneurship, Marriage, Mobility, Parenthood,
 Pay and Workplace map respectively to `i_blaw_{assets,entre,marri,mobil,parent,pay,work}_wdi`.
 All scores run from 0 to 100. Exclude Pension from the component model
