@@ -1,8 +1,9 @@
 # Data sources for Ewald and Puhani
 
-[IZA Discussion Paper 19082](https://www.iza.org/publications/dp/19082),
-November 2026, §2, Table A1 and references in [paper.pdf](../paper.pdf)
-define the targets below. The authors’ [source list](../Ewald_Puhani_Pension_Coverage_Fertility_Data%20Sources_and_Links.pdf)
+Section 2, Table A1 and the references define the targets below.
+[IZA Discussion Paper 19082 (November 2026, PDF)](https://docs.iza.org/dp19082.pdf)
+
+The authors’ [source list](../Ewald_Puhani_Pension_Coverage_Fertility_Data%20Sources_and_Links.pdf)
 specifies the ILO series, WBL method and Barro–Lee file. Match World Bank
 references by title because the letter suffixes differ between documents.
 Dates below are the authors’ reported access dates. They establish neither
@@ -32,6 +33,13 @@ primary observations in the same economy and year. No interpolation, time
 shift, aggregate assignment or duplicate selection is inferred here.
 A newer or uncertain substitute requires explicit opt-in and a pinned
 checksum. Leave an unavailable historical input blocked.
+
+The historical ILOSTAT extract and the exact WDI edition used in the paper
+are blocked. The opt-in acquisition target selects the pinned 12 December
+2026 ILOSTAT snapshot and 2 July 2025 WDI archive alongside WBL 1.0,
+WGI 2024, WPP 2024, HDR 2025 and Barro–Lee v2.2. The target validates
+each file against its checksum and source schema. See the
+[source manifest guide](../sources/README.md) for the commands.
 
 ## ILOSTAT
 

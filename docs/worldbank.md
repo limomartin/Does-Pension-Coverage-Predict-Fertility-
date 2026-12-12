@@ -39,34 +39,16 @@ Run the fixture tests and verify the checksummed releases as follows.
 ```sh
 make setup
 make check
-uv run --offline --no-sync ruff check adapters/worldbank.py
-uv run --offline --no-sync ruff format --check adapters/worldbank.py
 uv run --offline --no-sync python download_inputs.py wbl-2024-v1 wgi-2024
 uv run --offline --no-sync python download_inputs.py wdi-2025-07-02
 uv run --offline --no-sync python download_inputs.py --offline wbl-2024-v1 wgi-2024 wdi-2025-07-02
 ```
 
-The WBL and WGI releases passed HTTPS download and SHA-256 verification.
-The WDI archive was retrieved by HTTPS and passed offline cache verification
-after staging the downloaded file locally. Its ZIP contains the 80,645,843-byte
-workbook, which the reader stages on disk. It opens the workbook in read-only
-mode and retains only rows for the selected series.
-
-Read the cached inputs without opening a network connection.
-
-```sh
-uv run --offline --no-sync python - <<'PY'
-from pathlib import Path
-
-from adapters.worldbank import READERS
-from download_inputs import acquire, load_source
-
-for source_id, read in READERS.items():
-    source = load_source(Path("sources", f"{source_id}.toml"))
-    data = read(acquire(source, Path("data"), offline=True))
-    print(source_id, data.shape)
-PY
-```
+All three releases passed HTTPS download, SHA-256 verification and schema
+validation through the CLI. They also passed offline cache verification.
+The WDI ZIP contains the 80,645,843-byte workbook, which the reader stages
+on disk. It opens the workbook in read-only mode and retains the rows for
+the selected series.
 
 The verified files yielded 2,128 WDI rows across 69 columns, 10,260 WBL
 rows across 12 columns, and 5,350 WGI rows across five columns. The

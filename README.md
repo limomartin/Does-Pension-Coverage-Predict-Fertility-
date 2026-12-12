@@ -1,9 +1,26 @@
 # Does-Pension-Coverage-Predict-Fertility-
 Data Sources and Python Code for the Discussion Paper Ewald/Puhani "Does Pension Coverage Predict Fertility? International Evidence from OLS, Fixed Effects and Machine Learning Random Forests"
+[IZA Discussion Paper 19082 (PDF)](https://docs.iza.org/dp19082.pdf)
 
 See [Verification](docs/verification.md) for the locked Python environment and checks.
 
 See the [Stata input contract](docs/stata-input.md) for required fields and estimation samples.
+
+## Acquire the raw inputs
+
+Run `make setup`, then `make download` to acquire the available pinned
+paper releases and validate their schemas. The command exits with an error
+for the unavailable historical ILOSTAT and WDI inputs.
+
+Run `make download-with-substitutes` to explicitly select the 12 December
+2026 ILOSTAT snapshot and the 2 July 2025 WDI archive alongside the five
+available inputs. These are research substitutes for the unavailable paper
+inputs. Both commands keep their caches under `data/` and reuse files with
+matching checksums. They acquire and validate source files. Building the
+Stata panel is a separate step.
+
+See the [source manifest guide](sources/README.md) for offline validation
+and [data provenance](docs/data-sources.md) for release and use details.
 
 ## Run the replication
 

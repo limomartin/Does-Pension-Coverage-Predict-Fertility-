@@ -3,25 +3,35 @@
 Run `make setup` once, then `make download` from the repository root to
 acquire the raw inputs listed in this directory. The command verifies each
 file against its pinned SHA-256 digest and reuses a matching cached file.
-It reports unavailable or blocked sources and exits with an error if any
-selected source fails, while retaining successfully verified files.
+For registered sources, it also runs the adapter and reports the number of
+rows returned. A source without a registered adapter receives SHA-256
+verification only. The command reports blocked historical sources and
+exits with an error if any selected source fails. The cache holds the
+original pinned bytes, including files that fail schema validation.
 
-To verify the cache without opening a network or local source URI, run
+The two blocked historical inputs are `ilo-2025-10-23` and
+`wdi-historical`. To explicitly acquire the 12 December 2026 ILOSTAT
+snapshot and the 2 July 2025 WDI archive as substitutes alongside the five
+available inputs, run
 
 ```sh
-uv run --offline --no-sync python download_inputs.py --offline
+make download-with-substitutes
+```
+
+To verify those seven cached files without opening a network or local
+source URI, run
+
+```sh
+uv run --offline --no-sync python download_inputs.py --offline \
+  barro-lee-v2.2 hdr-2025 wbl-2024-v1 wgi-2024 wpp-2024 ilo-2026-12-12 wdi-2025-07-02
 ```
 
 Pass one or more source IDs after `download_inputs.py` to select individual
-inputs. Reference and substitute sources require explicit selection by ID.
-For example, select a substitute with the ID `later-release` using
-
-```sh
-uv run --offline --no-sync python download_inputs.py later-release
-```
-
-The command labels substitute selections in its output and verifies the
-pinned SHA-256 digest before caching the file in `data/substitute/`.
+inputs. With no IDs, including in offline mode, the command selects all
+raw manifests, so historical blocks still produce a failure.
+Reference sources require explicit selection by ID and are separate from
+both Make targets. The command labels substitute selections in its output
+and caches them in `data/substitute/`.
 Keep the blocked historical source as a separate `kind = "raw"` manifest
 with its own ID and reason. Use substitute payloads only for local research
 where provider terms permit it, credit the provider, and keep the payloads

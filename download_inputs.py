@@ -1,4 +1,4 @@
-"""Acquire versioned inputs and verify their bytes before caching them."""
+"""Acquire versioned inputs, verify pinned bytes, and validate registered schemas."""
 
 import argparse
 import hashlib
@@ -10,9 +10,16 @@ import tomllib
 from dataclasses import dataclass
 from http.client import HTTPException
 from pathlib import Path
+from struct import error as StructError
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
+
+from openpyxl.utils.exceptions import InvalidFileException
+
+from adapters import education_un, ilostat, worldbank
 
 ROOT = Path(__file__).resolve().parent
 KINDS = {"raw", "reference", "substitute"}
@@ -23,6 +30,11 @@ HTML_PREFIX = re.compile(
     rb"(?:<!doctype\s+html\b|<html\b|<head\b|<body\b)", re.IGNORECASE
 )
 CHUNK_SIZE = 1024 * 1024
+USER_AGENT = (
+    "PensionCoverageFertilityReplication "
+    "(https://github.com/limomartin/Does-Pension-Coverage-Predict-Fertility-)"
+)
+READERS = {**education_un.READERS, **ilostat.READERS, **worldbank.READERS}
 
 
 class AcquisitionError(Exception):
@@ -103,7 +115,8 @@ def load_source(path: Path) -> Source:
 def download(payload: PinnedFile, destination: Path) -> None:
     temporary = None
     try:
-        with urlopen(payload.url, timeout=60) as response:
+        request = Request(payload.url, headers={"User-Agent": USER_AGENT})
+        with urlopen(request, timeout=60) as response:
             if (
                 payload.url.startswith("https:")
                 and urlsplit(response.geturl()).scheme != "https"
@@ -168,6 +181,26 @@ def acquire(source: Source, data_dir: Path, *, offline: bool) -> Path:
     return destination
 
 
+def validation_summary(identifier: str, path: Path) -> str:
+    reader = READERS.get(identifier)
+    if reader is None:
+        return " (SHA-256 only)"
+    try:
+        rows = len(reader(path))
+    except (
+        BadZipFile,
+        EOFError,
+        InvalidFileException,
+        KeyError,
+        OSError,
+        ParseError,
+        StructError,
+        ValueError,
+    ) as error:
+        raise AcquisitionError(f"schema validation failed: {error}") from error
+    return f" (schema validated, {rows:,} rows)"
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -199,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
                 label = f"{identifier} (substitute)"
             attempted = True
             destination = acquire(source, args.data_dir, offline=args.offline)
-            print(f"{label}: verified {destination}")
+            summary = validation_summary(identifier, destination)
+            print(f"{label}: verified {destination}{summary}", flush=True)
         except (AcquisitionError, HTTPException, OSError, ValueError) as error:
             print(f"{label}: {error}", file=sys.stderr)
             failed = True

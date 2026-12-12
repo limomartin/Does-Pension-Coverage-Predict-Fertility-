@@ -12,10 +12,12 @@ URL = "https://example.test/archive.csv"
 PAYLOAD = b"economy,year\nAAA,2019\n"
 
 
-def write_manifest(manifests, *, kind="raw", url=URL, digest=None):
+def write_manifest(
+    manifests, *, kind="raw", url=URL, digest=None, identifier="example"
+):
     digest = digest or hashlib.sha256(PAYLOAD).hexdigest()
     manifests.mkdir(exist_ok=True)
-    (manifests / "example.toml").write_text(
+    (manifests / f"{identifier}.toml").write_text(
         f'kind = "{kind}"\nversion = "2019-01"\nurl = "{url}"\n'
         f'sha256 = "{digest}"\nfilename = "archive.csv"\n',
         encoding="utf-8",
@@ -108,9 +110,10 @@ def test_unavailable_vintage_has_no_fallback(download, monkeypatch, capsys):
     run, _, cached = download
     calls = []
 
-    def unavailable(url, **kwargs):
-        calls.append(url)
-        raise HTTPError(url, 404, "Missing", Message(), None)
+    def unavailable(request, **kwargs):
+        calls.append(request.full_url)
+        assert "https://github.com/limomartin/" in request.get_header("User-agent")
+        raise HTTPError(request.full_url, 404, "Missing", Message(), None)
 
     monkeypatch.setattr(download_inputs, "urlopen", unavailable)
     assert run() == 1
@@ -216,3 +219,61 @@ def test_invalid_manifest_is_rejected(download, monkeypatch, capsys, field, inva
     assert run() == 1
     assert field in capsys.readouterr().err
     assert not cached.exists()
+
+
+@pytest.mark.parametrize("valid", [True, False])
+def test_registered_adapter_validates_download_and_cache(
+    download, tmp_path, monkeypatch, capsys, valid
+):
+    run, manifests, _ = download
+    identifier = "ilo-2026-12-12"
+    source = tmp_path / "synthetic.csv"
+    payload = (
+        b"ref_area,source,indicator,sex,classif1,time,obs_value,obs_status,note_classif\n"
+        b"AAA,example,SDG_0131_SEX_SOC_RT,SEX_T,SOC_CONTIG_PENSION,2020,42,,\n"
+        if valid
+        else PAYLOAD
+    )
+    source.write_bytes(payload)
+    write_manifest(
+        manifests,
+        kind="substitute",
+        url=source.as_uri(),
+        digest=hashlib.sha256(payload).hexdigest(),
+        identifier=identifier,
+    )
+    status = 0 if valid else 1
+    assert run(identifier) == status
+    first = capsys.readouterr()
+
+    def no_connection(*args, **kwargs):
+        pytest.fail("offline mode must use a pinned cached file")
+
+    monkeypatch.setattr(download_inputs, "urlopen", no_connection)
+    assert run("--offline", identifier) == status
+    assert capsys.readouterr() == first
+    if valid:
+        assert f"{identifier} (substitute): verified" in first.out
+        assert "schema validated, 1 rows" in first.out
+        assert not first.err
+    else:
+        assert f"{identifier} (substitute): schema validation failed" in first.err
+        assert "Unexpected ILOSTAT columns" in first.err
+        assert not first.out
+
+
+@pytest.mark.parametrize("identifier", ["barro-lee-v2.2", "wgi-2024"])
+def test_empty_pinned_stata_file_fails_visibly(download, tmp_path, capsys, identifier):
+    run, manifests, _ = download
+    source = tmp_path / "empty.dta"
+    source.touch()
+    write_manifest(
+        manifests,
+        url=source.as_uri(),
+        digest=hashlib.sha256(b"").hexdigest(),
+        identifier=identifier,
+    )
+    assert run(identifier) == 1
+    captured = capsys.readouterr()
+    assert f"{identifier}: schema validation failed" in captured.err
+    assert not captured.out
