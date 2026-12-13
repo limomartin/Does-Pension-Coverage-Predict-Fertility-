@@ -1,38 +1,117 @@
-# Does-Pension-Coverage-Predict-Fertility-
-Data Sources and Python Code for the Discussion Paper Ewald/Puhani "Does Pension Coverage Predict Fertility? International Evidence from OLS, Fixed Effects and Machine Learning Random Forests"
+# Does Pension Coverage Predict Fertility?
+
+Data sources and Python code for Ewald and Puhani’s discussion paper,
+*Does Pension Coverage Predict Fertility? International Evidence from OLS,
+Fixed Effects and Machine Learning Random Forests*.
 [IZA Discussion Paper 19082 (PDF)](https://docs.iza.org/dp19082.pdf)
 
-See [Verification](docs/verification.md) for the locked Python environment and checks.
+## Quick start
 
-See the [Stata input contract](docs/stata-input.md) for required fields and estimation samples.
+On Windows, the PowerShell steps use a portable `uv.exe` and usually
+require no administrator privileges. [Windows guide](docs/windows.md)
 
-## Run from the repository root
+On Linux or macOS, install GNU Make and uv. On macOS, the system GNU
+Make 3.81 works, and Homebrew users can install uv with `brew install uv`.
+Use a writable checkout on a filesystem that supports hard links. The first
+run needs internet access to obtain CPython 3.13, the locked dependencies
+and the pinned source files as needed. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-GNU Make. `make all` sets up the locked Python environment, attempts the
-historical data build, and runs replication if that build succeeds. The
-historical ILOSTAT and WDI releases are currently unavailable, so the
-default workflow exits with both missing releases identified.
-
-To opt in to the pinned research substitutes, run
+From the repository root, run
 
 ```sh
 make all-with-substitutes
 ```
 
-This sets up the environment, downloads or reuses the seven checksum-verified
-source files, builds the panel, and writes the replication outputs under
-`results/`. Run `make verify` separately to compare those outputs with the
-paper.
+This sets up the environment, downloads or reuses seven checksum-verified
+source files, builds `data/processed/replicationdata.dta` and its audit files,
+and runs the analysis without a display. It writes these files under `results/`.
 
-If you already have a compatible local Stata panel, supply it explicitly to
-skip acquisition and panel construction. This also applies when you
-explicitly pass the path that Make uses by default,
-`data/processed/replicationdata.dta`.
+- `Table_1_OLS_FE.xlsx`
+- `Figure_1_Importance_WBL_overall.pdf`
+- `Figure_2_Importance_WBL_subcomponents.pdf`
+- `statistics.json`
+
+[Statistics export contract](docs/published.md#statistics-export)
+
+Compare the results with the paper in a separate step.
+
+```sh
+make verify
+```
+
+The comparison writes `results/verification.json` and is expected to exit
+nonzero for this panel. The recorded run found 86 mismatches, including
+721 observations in 182 economies in each regression versus the paper’s
+738 observations in 183 economies. The strict `make all` workflow stops
+before building the panel or running the analysis because the two historical
+releases are unavailable. [Recorded run](docs/replication-run.md) ·
+[Comparison rules](docs/published.md#verification-report)
+
+The recorded Linux run took about 83 seconds with source downloads and
+57 seconds with a warm cache. It started with Python and the uv cache
+available and used about 603 MB across the environment, data and results.
+Allow additional time and disk space for the interpreter, package cache and
+temporary files. [Run conditions and measurements](docs/replication-run.md#run-conditions)
+
+## Sources and terms of use
+
+The reconstruction uses WBL 1.0, WGI 2024, WPP 2024, HDR 2025 and
+Barro–Lee v2.2, plus two explicitly selected research substitutes for the
+unavailable historical data, the 12 December 2026 ILOSTAT snapshot and
+the 2 July 2025 WDI archive. Check the provider terms before local research
+use, cite each dataset and its release, and keep the downloaded data out
+of Git and other distribution channels. Barro–Lee’s data license is unclear.
+[Data provenance and provider terms](docs/data-sources.md)
+
+## Run individual steps or use a local panel
+
+After `make setup`, use `make download-with-substitutes` to acquire and
+validate the seven inputs or `make data-with-substitutes` to also build
+the panel. The strict `make download` target validates the five available
+inputs and reports both unavailable historical releases. The strict
+`make data` target stops without writing panel outputs.
+[Source manifests and offline validation](sources/README.md) ·
+[Estimation sample audit](docs/alignment.md#estimation-samples)
+
+After setup, `make replicate` reruns the analysis from
+`data/processed/replicationdata.dta`. To start from a compatible local Stata
+file and skip acquisition and panel construction, supply `INPUT` explicitly,
+even if it points to the default path. Quote paths containing spaces.
+[Stata input contract](docs/stata-input.md)
 
 ```sh
 make all INPUT="path/to/my panel.dta" OUTPUT_DIR="path/to/my results"
+make verify OUTPUT_DIR="path/to/my results"
 ```
+
+After setup, `make replicate` also accepts these path overrides.
+To run from another working directory, use the repository’s Python
+environment and the absolute script path. Both default paths are relative
+to the repository. Explicit relative paths are resolved from your working
+directory.
+
+```sh
+/path/to/repo/.venv/bin/python \
+  /path/to/repo/Ewald_Puhani_Pension_Coverage_Fertility_Replicate_Main_Results.py \
+  --input /path/to/replicationdata.dta --output-dir /path/to/results
+```
+
+## Troubleshooting
+
+- If setup fails, check that GNU Make and uv are available and that uv can
+  install the locked environment. After setup, `make check` runs offline
+  checks with synthetic data. [Verification commands](docs/verification.md) ·
+  [Continuous integration](docs/ci.md)
+- If a provider download fails or a checksum differs, check the reported
+  source. The live ILOSTAT endpoint can change. Restore a verified copy of
+  the pinned file if available, or use a compatible local Stata panel.
+  [Cache paths and checksums](sources/README.md)
+- If a different panel already exists at the default output path, supply
+  it explicitly or move it to a safe location before rebuilding.
+- If verification exits nonzero, inspect `verification.json` for required
+  mismatches or missing evidence. With a custom results directory, pass
+  the same `OUTPUT_DIR` to `make verify`.
+  [Verification report](docs/published.md#verification-report)
 
 After setup, `make clean` removes the named generated files in the default
 results locations. `make distclean` also removes source cache files whose
@@ -42,82 +121,10 @@ Both commands preserve symlinked cache, result and environment paths,
 unrecognized files in the data and results trees, and custom results or
 environment directories.
 
-## Acquire the raw inputs
-
-Run `make setup`, then `make download` to acquire the available pinned
-paper releases and validate their schemas. The command exits with an error
-for the unavailable historical ILOSTAT and WDI inputs.
-
-Run `make download-with-substitutes` to explicitly select the 12 December
-2026 ILOSTAT snapshot and the 2 July 2025 WDI archive alongside the five
-available inputs. These are research substitutes for the unavailable paper
-inputs. Both commands keep their caches under `data/` and reuse files with
-matching checksums. They acquire and validate source files. Building the
-Stata panel is a separate step.
-
-See the [source manifest guide](sources/README.md) for offline validation
-and [data provenance](docs/data-sources.md) for release and use details.
-
-## Build the panel
-
-After `make setup`, `make data` reports the two unavailable historical
-releases and stops before writing any output. To accept the ILOSTAT and
-WDI substitutes above, run
-
-```sh
-make data-with-substitutes
-```
-
-This downloads or reuses the seven pinned files, checks them and builds
-`data/processed/replicationdata.dta`. It preserves any different panel
-already at that path and stops until you move it. See the
-[sample audit](docs/alignment.md#estimation-samples) for exclusions,
-provenance and differences from the published sample.
-
-## Run the replication
-
-After setup, use the built panel or place a prepared Stata panel at
-`data/processed/replicationdata.dta`. From the repository root, run
-
-```sh
-make replicate
-```
-
-The script creates `results/` and writes `Table_1_OLS_FE.xlsx`,
-`Figure_1_Importance_WBL_overall.pdf`,
-`Figure_2_Importance_WBL_subcomponents.pdf`, and `statistics.json`. It runs
-without a display. See the [statistics export contract](docs/published.md#statistics-export).
-
-To use a different local input or output directory, pass either path to Make.
-Quote paths that contain spaces.
-
-```sh
-make replicate INPUT="path/to/my panel.dta" OUTPUT_DIR="path/to/my results"
-```
-
-Run `make verify` after replication to compare the saved statistics with
-Table 1 and Figures 1 and 2. Set `OUTPUT_DIR` to the replication output
-directory if it differs from `results`. For authors’ output in the default
-location, run `make verify OUTPUT_DIR=results/authors`. A comparison with
-required mismatches or missing evidence exits nonzero and writes
-`verification.json` alongside `statistics.json`. See the
-[published comparison rules](docs/published.md#verification-report).
-
-Run `make check` to verify the workflow with synthetic data.
-
-To run from another working directory, use the repository's Python environment
-and the absolute script path. Both default paths are relative to the repository.
-Relative paths you pass explicitly are interpreted from your working directory.
-
-```sh
-/path/to/repo/.venv/bin/python \
-  /path/to/repo/Ewald_Puhani_Pension_Coverage_Fertility_Replicate_Main_Results.py \
-  --input /path/to/replicationdata.dta --output-dir /path/to/results
-```
-
 ## Replicate from the authors’ panel
 
-If you have the authors’ Stata panel locally, supply the file explicitly.
+If you have the authors’ Stata panel locally, run `make setup` if needed,
+then supply the file explicitly.
 
 ```sh
 make replicate-authors AUTHORS_INPUT="path/to/authors panel.dta"
@@ -130,6 +137,8 @@ input kind, resolved local path, and SHA-256 digest. The file is read in place
 and the reconstructed panel stays at `data/processed/replicationdata.dta`.
 Use `AUTHORS_OUTPUT_DIR` to choose another output directory or pass
 `--authors-input` to the Python script with an optional `--output-dir`.
+Run `make verify OUTPUT_DIR=results/authors` to compare the default authors’
+results with the paper.
 If a directory already contains `input-provenance.json`, standard replication
 stops before writing outputs. Choose a separate directory with `OUTPUT_DIR`
 for Make or `--output-dir` for the Python script.
@@ -163,9 +172,6 @@ OPENBLAS_NUM_THREADS=1 uv run --offline --no-sync python -m diagnostics.density
 - Runtime, row order, seed and sample sensitivity [Random forests](docs/forests.md)
 - WPP measures of population density and fixed-effects sensitivity [Density](docs/density.md)
 - Offline comparisons using alternate WDI releases [WDI vintages](docs/vintages.md)
-
-Use `make replicate` to generate the standard results and `make verify` for
-the published comparison report.
 
 ## Compare the panels
 
