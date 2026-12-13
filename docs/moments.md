@@ -52,8 +52,8 @@ extrema. Selected values below show reconstruction / paper.
 
 | Measure | Mean | Overall SD | Between SD | Within SD |
 |---|---:|---:|---:|---:|
-| Fertility | 2.634 / 2.63 | 1.408 / 1.41 | 1.421 / 1.44 | .352 / .35 |
-| Coverage | 61.326 / 61.63 | 38.257 / 38.25 | 37.128 / 37.30 | 11.316 / 11.25 |
+| Fertility | 2.634 / 2.63 | 1.408 / 1.41 | 1.422 / 1.44 | .352 / .35 |
+| Coverage | 61.326 / 61.63 | 38.257 / 38.25 | 37.128 / 37.30 | 11.315 / 11.25 |
 | Log density | 4.282 / 4.30 | 1.414 / 1.42 | 1.406 / 1.41 | .125 / .12 |
 
 For each removal, the diagnostic bounds the added rows' mean using the
@@ -72,7 +72,7 @@ between-economy statistics. The aggregates cannot isolate source revisions.
 159 economies show changing coverage. FE uses within-economy variation,
 with coverage SD about 30% of its overall SD. Economy-clustered PanelOLS
 gives FE1 −.0031184 (SE .0013049, p = .01721) and FE2 −.0022009
-(SE .0011235, p = .05064). FE2 rounds to the printed coefficient and
+(SE .0011235, p = .05063). FE2 rounds to the printed coefficient and
 SE, but earns one star versus two. Changing only the reference distribution
 to t with 181 degrees of freedom gives p = .05164. Adding the cluster
 count correction gives .05111 with residual degrees of freedom. Counting
