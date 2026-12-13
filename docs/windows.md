@@ -1,8 +1,10 @@
 # Run the replication on Windows
 
-These steps use PowerShell on 64-bit Windows (x64). Use a folder you can write
-to, such as a new folder under your user profile. The commands run directly in
-PowerShell without administrator rights, a PowerShell script, or a PATH change.
+These steps use PowerShell on 64-bit Windows (x64). Extract the repository to
+a writable folder on a local NTFS drive, such as a new folder under your user
+profile. The panel build uses hard links, which require filesystem support.
+The commands run directly in PowerShell without administrator rights, a
+PowerShell script, or a PATH change.
 
 ## Download and set up
 
