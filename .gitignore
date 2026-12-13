@@ -12,3 +12,5 @@ __pycache__/
 # Local data and replication outputs
 /data/
 /results/
+.DS_Store
+.vscode/settings.json
