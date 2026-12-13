@@ -6,6 +6,42 @@ See [Verification](docs/verification.md) for the locked Python environment and c
 
 See the [Stata input contract](docs/stata-input.md) for required fields and estimation samples.
 
+## Run from the repository root
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+GNU Make. `make all` sets up the locked Python environment, attempts the
+historical data build, and runs replication if that build succeeds. The
+historical ILOSTAT and WDI releases are currently unavailable, so the
+default workflow exits with both missing releases identified.
+
+To opt in to the pinned research substitutes, run
+
+```sh
+make all-with-substitutes
+```
+
+This sets up the environment, downloads or reuses the seven checksum-verified
+source files, builds the panel, and writes the replication outputs under
+`results/`. Run `make verify` separately to compare those outputs with the
+paper.
+
+If you already have a compatible local Stata panel, supply it explicitly to
+skip acquisition and panel construction. This also applies when you
+explicitly pass the path that Make uses by default,
+`data/processed/replicationdata.dta`.
+
+```sh
+make all INPUT="path/to/my panel.dta" OUTPUT_DIR="path/to/my results"
+```
+
+After setup, `make clean` removes the named generated files in the default
+results locations. `make distclean` also removes source cache files whose
+checksums match the manifests and the project-managed `.venv`. The built
+Stata panel and its audit files stay together under `data/processed/`.
+Both commands preserve symlinked cache, result and environment paths,
+unrecognized files in the data and results trees, and custom results or
+environment directories.
+
 ## Acquire the raw inputs
 
 Run `make setup`, then `make download` to acquire the available pinned
