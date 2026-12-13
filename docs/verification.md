@@ -2,8 +2,9 @@
 
 The project uses CPython 3.13, selected by `.python-version`. The
 `uv.lock` file records the resolved packages and their hashes. Runtime
-dependencies cover the replication script's scientific and plotting imports
-and the OpenPyXL engine for its Excel output. Pandas stays on the 2.x series
+dependencies cover the replication script's scientific and plotting imports,
+the OpenPyXL engine for its Excel output, and SciPy for diagnostic inference.
+Pandas stays on the 2.x series
 to keep the lock on the established API series used by the scientific stack.
 Pytest, Ruff, and the pypdf reader are in the development dependency group.
 
@@ -18,11 +19,19 @@ make check
 
 `make setup` runs `uv sync --locked`. It can download CPython 3.13 and
 dependencies on first use and can be run again without activating the
-virtual environment. `make check` uses that environment offline for
-`pytest -q`, `ruff check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`, and
-`ruff format --check tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py`.
-Ruff covers the tests, adapters, Stata loader, acquisition, panel build and comparison. The replication
-script has existing lint and formatting findings.
+virtual environment. `make check` runs the following commands offline.
+
+```sh
+uv run --offline --no-sync pytest -q
+uv run --offline --no-sync ruff check tests adapters diagnostics \
+  replication_input.py download_inputs.py build_panel.py compare_data.py \
+  replication_statistics.py verify_statistics.py
+uv run --offline --no-sync ruff format --check tests adapters diagnostics \
+  replication_input.py download_inputs.py build_panel.py compare_data.py \
+  replication_statistics.py verify_statistics.py
+```
+
+The replication script has existing lint and formatting findings.
 
 The pytest checks execute the replication script's imports without running
 its data loading or analysis. They also write an XLSX workbook with the
