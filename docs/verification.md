@@ -25,10 +25,10 @@ virtual environment. `make check` runs the following commands offline.
 uv run --offline --no-sync pytest -q
 uv run --offline --no-sync ruff check tests adapters diagnostics \
   replication_input.py download_inputs.py build_panel.py compare_data.py \
-  replication_statistics.py verify_statistics.py
+  replication_statistics.py verify_statistics.py cleanup.py
 uv run --offline --no-sync ruff format --check tests adapters diagnostics \
   replication_input.py download_inputs.py build_panel.py compare_data.py \
-  replication_statistics.py verify_statistics.py
+  replication_statistics.py verify_statistics.py cleanup.py
 ```
 
 The replication script has existing lint and formatting findings.
@@ -174,6 +174,30 @@ OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make replicate OUT
 The equality of sample flags is specific to these pins. Compare the
 printed counts with the [diagnostic](alignment.md#estimation-samples)
 and check for the workbook and both figures in the chosen directory.
+
+## One-command workflow and cleanup
+
+```sh
+uv run --offline --no-sync pytest -q tests/test_make_workflow.py
+make -j4 all
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=2 make -j4 all-with-substitutes
+```
+
+The fixture tests check execution order under parallel Make, the strict
+build failure, substitute selection and quoted paths. The two live
+commands check the historical error and a successful substitute run.
+Successful replication produces the workbook, both PDFs and
+`statistics.json`. Published agreement is checked separately by `make verify`.
+
+The fixture tests run `clean` and `distclean` in temporary checkout
+directories. They check default result names, pinned cache files,
+repeat cleanup, supplied Stata files, symlinks, and custom directories.
+Cleanup uses an already installed Python 3.13 interpreter through uv,
+independently of the project's virtual environment. Source payloads
+are removed only when their checksums match the manifests. The processed
+panel and audit files are retained together so the provenance remains
+available when reusing the panel. Cleanup leaves empty data and result
+directories in place.
 
 ## Panel comparison
 
