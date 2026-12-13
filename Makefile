@@ -2,7 +2,7 @@
 
 AVAILABLE_SOURCES := barro-lee-v2.2 hdr-2025 wbl-2024-v1 wgi-2024 wpp-2024
 SUBSTITUTE_SOURCES := ilo-2026-12-12 wdi-2025-07-02
-CHECK_PATHS := tests adapters replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py verify_statistics.py
+CHECK_PATHS := tests adapters diagnostics replication_input.py download_inputs.py build_panel.py compare_data.py replication_statistics.py verify_statistics.py
 
 INPUT ?= data/processed/replicationdata.dta
 OUTPUT_DIR ?= results

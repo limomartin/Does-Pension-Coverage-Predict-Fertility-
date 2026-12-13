@@ -99,6 +99,38 @@ stops before writing outputs. Choose a separate directory with `OUTPUT_DIR`
 for Make or `--output-dir` for the Python script.
 An authorized remote URL for the authors’ panel has yet to be verified.
 
+## Investigate differences from the paper
+
+The substitute panel yields 721 observations across 182 economies in each
+regression. The paper reports 738 observations across 183 economies.
+Inferring 17 missing log densities from nearby years recovers those totals
+and moves the second fixed-effects pension p-value below .05. Economy counts
+still differ from Table A3. Later WDI releases supply 15 of those 17 missing
+densities. Filling just those gaps with the October 2025 WDI values gives
+a p-value of .04771 for the same pension term. Under the supplied regression
+definitions, the published pooled RMSEs are incompatible with the reported
+R² and fertility SD. Forest importance ranks vary across the scenarios tested.
+
+After `make setup`, `make data-with-substitutes` and `make replicate`,
+run these read-only diagnostics from the repository root. They use the
+local substitute panel and print their results to stdout.
+
+```sh
+OPENBLAS_NUM_THREADS=1 uv run --offline --no-sync python -m diagnostics.missing
+OPENBLAS_NUM_THREADS=1 uv run --offline --no-sync python -m diagnostics.moments
+uv run --offline --no-sync python -m diagnostics.forests baseline
+OPENBLAS_NUM_THREADS=1 uv run --offline --no-sync python -m diagnostics.density
+```
+
+- Sample composition and sensitivity to restoring missing density values [Missing rows](docs/missing.md)
+- Published moments, bounds on pooled RMSE and clustered inference [Moments and inference](docs/moments.md)
+- Runtime, row order, seed and sample sensitivity [Random forests](docs/forests.md)
+- WPP measures of population density and fixed-effects sensitivity [Density](docs/density.md)
+- Offline comparisons using alternate WDI releases [WDI vintages](docs/vintages.md)
+
+Use `make replicate` to generate the standard results and `make verify` for
+the published comparison report.
+
 ## Compare the panels
 
 With a local copy of the authors’ panel, run

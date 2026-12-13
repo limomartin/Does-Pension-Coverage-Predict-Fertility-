@@ -9,6 +9,7 @@ dependencies = [
     "openpyxl",
     "pandas>=2.2.3,<3",
     "scikit-learn",
+    "scipy",
     "seaborn",
     "statsmodels",
 ]
